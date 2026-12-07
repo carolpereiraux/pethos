@@ -1497,10 +1497,14 @@ app.addEventListener('input', (ev) => {
   if (k === 'shname' && SF) { SF.name = ev.target.value; const sb = document.querySelector('[data-a="shsave"]'); if (sb) sb.disabled = !shValid(); return; }
   if (F && location.hash.indexOf('#/item') === 0) {
     if (k === 'tm') {
-      const raw = ev.target.value, ix = +ev.target.dataset.i;
+      const ix = +ev.target.dataset.i, del = /^delete/.test(ev.inputType || '');
+      let dg = ev.target.value.replace(/\D/g, '').slice(0, 4);
+      if (!del && dg.length === 1 && +dg > 2) dg = '0' + dg;
+      const raw = dg.length > 2 || (dg.length === 2 && !del) ? dg.slice(0, 2) + ':' + dg.slice(2) : dg;
+      if (ev.target.value !== raw) ev.target.value = raw;
       if (!(pkOn('time') && PK.i === ix)) { if (PK) { PK = null; route(); return; } openTime(ev.target); }
       PK.raw = raw; PK.err = '';
-      if (/^(\d{1,2}:\d{2}|\d{4})$/.test(raw.trim())) { const t = parseT(raw); if (t) F.times[ix] = t; }
+      if (dg.length === 4 && !del) { const t = parseT(raw); if (t) { F.times[ix] = t; PK = null; route(); return; } }
       timeRefresh();
     } else F[k] = ev.target.value;
     if (k === 'gotas') { const pv = document.getElementById('prev'); if (pv) pv.textContent = doseText(fDose()) || '—'; }
