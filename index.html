@@ -36,7 +36,7 @@ h1.sm{font-size:28px;margin:0}
 .lbl small{font-weight:600;color:#6B5A73;font-size:13px}
 .inp{display:block;margin-top:8px;height:52px;flex:none;width:100%;border:2px solid #8B6F9B;border-radius:16px;background:#fff;padding:0 16px;font-size:16px;font-weight:600;color:#2A1433}
 .inp.w{width:200px}.inp.s{width:140px}
-.trow{margin-top:8px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.trow .inp{margin-top:0}
+.trow{position:relative;margin-top:8px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.trow .inp{margin-top:0}
 .pchip{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 14px;border-radius:20px;background:#EFE6F3;color:#5B2A6E;font-size:14px;font-weight:800}
 .trem{margin-left:auto;width:44px;height:44px;border-radius:22px;border:2px solid #8B6F9B;background:#fff;color:#5B2A6E;display:flex;align-items:center;justify-content:center;flex:none}
 .addt{margin-top:12px;height:48px;padding:0 4px;border:0;background:transparent;color:#5B2A6E;font-size:14px;font-weight:800;display:inline-flex;align-items:center;gap:8px;align-self:flex-start}
@@ -48,6 +48,42 @@ input:focus,select:focus{outline:3px solid #5B2A6E;outline-offset:2px}
 .sel{position:relative;margin-top:8px}
 .sel select{appearance:none;-webkit-appearance:none;width:100%;height:52px;border:2px solid #8B6F9B;border-radius:16px;background:#fff;padding:0 48px 0 16px;font-size:16px;font-weight:700;color:#2A1433}
 .sel svg{position:absolute;right:14px;top:15px;pointer-events:none}
+.fld{position:relative}
+.pk{display:flex;align-items:center;gap:10px;margin-top:8px;height:52px;width:100%;box-sizing:border-box;border:2px solid #8B6F9B;border-radius:16px;background:#fff;padding:0 14px 0 16px;font:inherit;font-size:16px;font-weight:700;color:#2A1433;text-align:left;cursor:pointer}
+.pk>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pk svg{flex:none;color:#5B2A6E}.pk.ph>span{color:#6B5A73;font-weight:600}
+.pk[aria-expanded="true"]{outline:3px solid #5B2A6E;outline-offset:2px}
+.pop{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:25;background:#fff;border:1px solid #EFE6F3;border-radius:20px;box-shadow:0 8px 28px rgba(42,20,51,.18);box-sizing:border-box}
+.pop.opts{padding:6px 0;max-height:288px;overflow-y:auto}
+.opt{display:flex;align-items:center;width:100%;min-height:48px;padding:0 16px;border:0;background:none;font:inherit;font-size:16px;font-weight:700;color:#2A1433;text-align:left;cursor:pointer}
+.opt[aria-selected="true"]{background:#EFE6F3;color:#5B2A6E;font-weight:800}
+.opt:focus-visible{outline:3px solid #5B2A6E;outline-offset:-3px}
+@media (hover:hover){.opt:hover{background:#F5EEF8}}
+.pop.cal{padding:8px 12px 12px}
+.calh{display:flex;align-items:center;justify-content:space-between}.calh .circ{background:transparent}
+.cvt{min-height:44px;padding:0 10px;border:0;background:none;font:inherit;font-size:16px;font-weight:800;color:#5B2A6E;text-decoration:underline;cursor:pointer}
+.cvt.n{text-decoration:none;cursor:default;display:inline-flex;align-items:center;color:#2A1433}
+.cg{display:grid;grid-template-columns:repeat(7,1fr);row-gap:2px;margin-top:4px}
+.cw{height:28px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#6B5A73}
+.cc.mid{background:#EFE6F3}.cc.st{background:linear-gradient(to right,transparent 50%,#EFE6F3 50%)}.cc.en{background:linear-gradient(to left,transparent 50%,#EFE6F3 50%)}
+.cd{display:block;width:100%;height:44px;padding:0;border:0;background:none;border-radius:12px;font:inherit;font-size:15px;font-weight:700;color:#2A1433;cursor:pointer}
+.cd.o{color:#8F78A0}.cd.t{box-shadow:inset 0 0 0 2px #5B2A6E}.cd.m{color:#5B2A6E}.cd.s{background:#5B2A6E;color:#fff;font-weight:800}.cd:disabled{color:#C9B8D3;cursor:not-allowed}
+.cd:focus-visible{outline:3px solid #5B2A6E;outline-offset:-3px}
+@media (hover:hover){.cd:not(.s):not(:disabled):hover{background:#EFE6F3}}
+.cm{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.cmb{height:48px;border-radius:14px;border:2px solid #8B6F9B;background:#fff;font:inherit;font-size:15px;font-weight:800;color:#2A1433;cursor:pointer}
+.cmb.s{background:#5B2A6E;border-color:#5B2A6E;color:#fff}
+.cft{margin-top:10px;padding-top:10px;border-top:1px solid #EFE6F3;display:flex;align-items:center;gap:10px}
+.cft small{display:block;font-size:12px;font-weight:800;color:#6B5A73}.cft b{display:block;font-size:14px;font-weight:800;line-height:1.3}
+.cft .btn{width:auto;height:44px;padding:0 20px;font-size:14px;flex:none}
+.swr{display:flex;align-items:center;gap:12px;min-height:56px;margin-top:20px;width:100%;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.swr b{display:block;font-size:16px;font-weight:800}.swr small{display:block;margin-top:2px;font-size:13px;font-weight:600;color:#6B5A73;line-height:1.3}
+.swt{position:relative;width:52px;height:32px;border-radius:16px;background:#C9B8D3;flex:none;transition:background .15s}
+.swt i{position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .15s}
+.swr[aria-checked="true"] .swt{background:#5B2A6E}.swr[aria-checked="true"] .swt i{transform:translateX(20px)}
+.swr:focus-visible{outline:3px solid #5B2A6E;outline-offset:2px;border-radius:12px}
+.terr{font-size:13px;font-weight:700;color:#A6381F}
+.tin{position:relative;display:inline-block;width:140px}.tin .inp{padding-right:42px}.tin svg{position:absolute;right:14px;top:15px;color:#5B2A6E;pointer-events:none}
+.inp[aria-invalid="true"]{border-color:#A6381F}
 .chips{display:flex;flex-wrap:nowrap;gap:8px;margin-top:8px;overflow-x:auto;scrollbar-width:none;margin-left:-20px;margin-right:-20px;padding:0 20px 4px;touch-action:pan-x pan-y}
 .chips::-webkit-scrollbar{display:none}
 .chips .chip{flex:none;white-space:nowrap}
@@ -106,7 +142,12 @@ input.ck{width:26px;height:26px;margin:0;flex:none;accent-color:#5B2A6E;cursor:p
 .cel{width:100%;background:#fff;border-radius:28px;padding:28px 24px 20px;text-align:center;animation:celIn .4s ease-out}
 .cel h2{margin:16px 0 0;font-size:24px;line-height:1.2;font-weight:800;color:#5B2A6E}
 .scene{position:relative;width:240px;height:172px;margin:0 auto;display:flex;justify-content:center}
-.toast{position:absolute;left:20px;right:20px;bottom:92px;z-index:30;background:#2A1433;color:#fff;border-radius:16px;padding:14px 16px;font-weight:700;font-size:14px}
+.toast{position:absolute;left:20px;right:20px;bottom:var(--tb,92px);z-index:30;background:#2A1433;color:#fff;border-radius:16px;padding:14px 16px;font-weight:700;font-size:14px;display:flex;align-items:center;gap:12px;box-shadow:0 8px 24px rgba(42,20,51,.28)}
+.toast .tm{flex:1;min-width:0;line-height:1.3}
+.toast .ti{width:28px;height:28px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center}
+.toast.ok{background:#E4F3E8;color:#1F5130;border:1px solid #BFE0C9;box-shadow:0 8px 24px rgba(31,81,48,.14)}.toast.ok .ti{background:#2F7D4A;color:#fff}
+.toast.err{background:#A6381F}.toast.err .ti{background:#fff;color:#A6381F}
+.toast .ta{flex:none;min-height:44px;padding:0 4px;border:0;background:none;color:inherit;font:inherit;font-weight:800;text-decoration:underline;cursor:pointer}
 .bar{height:10px;border-radius:5px;background:#EFE6F3;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:#5B2A6E}.bar i.w{background:#CF4F37}
 .wkc{touch-action:pan-y}
 html,body{overscroll-behavior-x:none}
@@ -230,7 +271,10 @@ const P = {
   cam: '<path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.3"/>',
   circ: '<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>',
   list: '<rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><path d="M8 9h8M8 12.5h3"/><path d="M12.5 16.2l1.8 1.8 3.2-3.6"/>',
-  edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>'
+  edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
+  next: '<path d="M9.5 5.5L16 12l-6.5 6.5"/>',
+  clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  bang: '<path d="M12 6.5v7M12 17.6v.1"/>'
 };
 const ic = (n, s = 18, sw = 2.2, col = 'currentColor') => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none">${P[n]}</svg>`;
 const paw = (s = 24) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><ellipse cx="7" cy="10" rx="2" ry="2.6"/><ellipse cx="12" cy="7" rx="2" ry="2.6"/><ellipse cx="17" cy="10" rx="2" ry="2.6"/><path d="M12 12.5c-3 0-5.5 2.6-5.5 5 0 1.6 1.4 2.5 3 2.5 1 0 1.7-.4 2.5-.4s1.5.4 2.5.4c1.6 0 3-.9 3-2.5 0-2.4-2.5-5-5.5-5z"/></svg>`;
@@ -341,12 +385,23 @@ const save = () => {
   try {
     if (!CLOUD_MODE) localStorage.setItem(KEY, JSON.stringify(S));
     else localStorage.setItem(UIKEY, JSON.stringify({ open: S.open, wclosed: S.wclosed, seen: S.seen, fid: AUTH.fid }));
-  } catch (e) {}
+  } catch (e) { toast('Não consegui salvar neste aparelho. Libere espaço e tente de novo.', 'err'); }
   if (CLOUD_MODE) cloudSave();
 };
-function toast(msg) {
-  const d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role', 'status'); d.textContent = msg;
-  document.getElementById('app').appendChild(d); setTimeout(() => d.remove(), 3500);
+let TOASTN = null, TOASTT = 0;
+function placeToast() {
+  if (!TOASTN) return;
+  const a = document.getElementById('app'), f = a.querySelector('.foot, .tabs');
+  TOASTN.style.setProperty('--tb', (f ? a.clientHeight - f.offsetTop + 12 : 24) + 'px');
+}
+function toast(msg, kind, act) {
+  const a = document.getElementById('app');
+  if (TOASTN) { TOASTN.remove(); clearTimeout(TOASTT); }
+  const d = document.createElement('div'); d.className = 'toast' + (kind ? ' ' + kind : ''); d.setAttribute('role', kind === 'err' ? 'alert' : 'status');
+  d.innerHTML = (kind ? `<span class="ti" aria-hidden="true">${ic(kind === 'ok' ? 'check' : 'bang', 16, 3)}</span>` : '') + `<span class="tm">${esc(msg)}</span>` + (act ? `<button type="button" class="ta">${esc(act.label)}</button>` : '');
+  if (act) d.querySelector('.ta').addEventListener('click', () => { d.remove(); if (TOASTN === d) TOASTN = null; act.fn(); });
+  TOASTN = d; a.appendChild(d); placeToast();
+  TOASTT = setTimeout(() => { if (TOASTN === d) { d.remove(); TOASTN = null; } }, kind === 'err' ? 8000 : 3500);
 }
 function setShared(st) {
   S.pets = clone(st.pets || []); S.events = clone(st.events || []); S.st = clone(st.st || {}); S.evDone = clone(st.evDone || {});
@@ -354,12 +409,15 @@ function setShared(st) {
 }
 function cloudSave() {
   if (!CL || AUTH.phase !== 'ready' || !AUTH.fid || !LAST) return;
-  const ops = [];
+  const ops = [], prev = clone(LAST);
   ['pets', 'events'].forEach((k) => { const v = clone(S[k]); if (JSON.stringify(v) !== JSON.stringify(LAST[k])) { ops.push({ path: ['state', k], val: v }); LAST[k] = v; } });
   ['st', 'evDone'].forEach((k) => Object.keys(S[k]).forEach((key) => { if (LAST[k][key] !== S[k][key]) { ops.push({ path: ['state', k, key], val: S[k][key] }); LAST[k][key] = S[k][key]; } }));
   if (!ops.length) return;
   PEND++;
-  CL.update(AUTH.fid, ops).catch(() => toast('Não consegui salvar agora. Confira a conexão.')).then(() => { PEND--; if (!PEND && DEFER) { const d = DEFER; DEFER = null; applyFams(d); } });
+  CL.update(AUTH.fid, ops).catch(() => {
+    if (LAST) ops.forEach((o) => { if (o.path.length === 2) LAST[o.path[1]] = prev[o.path[1]]; else if (prev[o.path[1]] && prev[o.path[1]][o.path[2]] !== undefined) LAST[o.path[1]][o.path[2]] = prev[o.path[1]][o.path[2]]; else if (LAST[o.path[1]]) delete LAST[o.path[1]][o.path[2]]; });
+    toast('Não consegui salvar. Confira a conexão e tente de novo.', 'err', { label: 'Tentar de novo', fn: cloudSave });
+  }).then(() => { PEND--; if (!PEND && DEFER) { const d = DEFER; DEFER = null; applyFams(d); } });
 }
 function applyFams(list, err) {
   if (!list) { AUTH.err = 'Sem permissão para ler os dados ou sem conexão.'; if (AUTH.phase === 'loading') AUTH.phase = 'noFamily'; route(true); return; }
@@ -427,7 +485,9 @@ const perOf = (time, fb) => {
 const timesOf = (t) => (t.times && t.times.length ? t.times : [t.time || '']);
 const occId = (t, k) => (k ? t.id + '~' + k : t.id);
 const occursOn = (t, ds) => {
-  if (t.c && ds < t.c) return false;
+  const st = t.from || t.c;
+  if (st && ds < st) return false;
+  if (t.to && ds > t.to) return false;
   const d = parse(ds);
   if (t.freq === 'month') return d.getDate() === Math.min(+t.dom || 1, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate());
   return !!t.days[(d.getDay() + 6) % 7];
@@ -441,7 +501,7 @@ function missedYesterday() {
   const yd = plus(-1), out = [];
   S.pets.forEach((p) => {
     const items = occsOn(p, yd).filter((t) => S.st[t.id + '|' + yd] !== 'd').sort((a, b) => tkey(a).localeCompare(tkey(b)));
-    S.events.filter((e) => e.pet === p.id && e.date === yd && !S.evDone[e.id]).forEach((e) => items.push({ name: e.title, time: e.time, ev: 1 }));
+    S.events.filter((e) => e.pet === p.id && (e.end || e.date) === yd && !S.evDone[e.id]).forEach((e) => items.push({ name: e.title, time: e.time, ev: 1 }));
     if (items.length) out.push({ pet: p, items });
   });
   return out;
@@ -468,7 +528,7 @@ const avatar = (p, i, s = 44) => `<div style="width:${s}px;height:${s}px;border-
 
 /* ---------- Hoje ---------- */
 function reminders() {
-  return S.events.filter((e) => { const d = diff(e.date); return d >= 0 && d <= 7; }).sort((a, b) => a.date.localeCompare(b.date) || (a.time || '99').localeCompare(b.time || '99')).slice(0, 3);
+  return S.events.filter((e) => { const d = diff(e.date); return (d >= 0 && d <= 7) || (d < 0 && diff(e.end || e.date) >= 0); }).sort((a, b) => a.date.localeCompare(b.date) || (a.time || '99').localeCompare(b.time || '99')).slice(0, 3);
 }
 function evVisual(e) { return e.kind === 'out' ? ['#EFE6F3', '#5B2A6E', 'list'] : e.kind === 'vac' ? ['#FCE9E4', '#A6381F', 'vac'] : e.kind === 'con' ? ['#EFE6F3', '#5B2A6E', 'con'] : ['#EFE6F3', '#5B2A6E', 'med']; }
 function renderHoje() {
@@ -510,13 +570,13 @@ function renderHoje() {
     <button class="circ" style="position:relative" data-a="open" data-p="${p.id}" aria-expanded="${open}" aria-label="${open ? 'Recolher' : 'Expandir'} ${esc(p.name)}">${`<span style="display:flex;transform:rotate(${open ? 180 : 0}deg)">${ic('down', 22, 2.8)}</span>`}</button></div>${body}</div>` };
   }).sort((a, b) => (HOLD && Date.now() < HOLD.until) ? HOLD.order.indexOf(a.id) - HOLD.order.indexOf(b.id) : a.key.localeCompare(b.key) || a.name.localeCompare(b.name, 'pt-BR')).map((c) => c.html).join('');
   const rl = rem.length ? `<div class="card" style="margin:16px 20px 0;padding:14px 14px 8px"><div class="row" style="gap:8px;height:28px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#5B2A6E">${ic('bell', 18)}Lembretes</div>` + rem.map((e) => {
-    const d = diff(e.date), v = evVisual(e), pet = petById(e.pet), dn = !!S.evDone[e.id], today = d === 0;
+    const d = diff(e.date), act = d < 0, v = evVisual(e), pet = petById(e.pet), dn = !!S.evDone[e.id], today = d <= 0;
     return `<div class="row" style="gap:6px;min-height:60px"><a href="#/agenda" class="row" style="flex:1;min-width:0;gap:10px;min-height:60px" aria-label="${esc(e.title)}, ${esc(pet ? pet.name : '')}. Abrir na agenda."><div style="width:40px;height:40px;border-radius:12px;flex:none;display:flex;align-items:center;justify-content:center;background:${v[0]};color:${v[1]}">${ic(v[2], 22)}</div>
     <div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:800;line-height:1.2">${esc(e.title)}</div><div style="font-size:13px;font-weight:600;color:#6B5A73">${esc(pet ? pet.name : '')}${e.time ? ' · ' + esc(e.time) : ''}</div></div>
-    <div class="badge ${today && !dn ? 'hot' : ''}">${today ? (dn ? 'Feito' : 'Hoje') : d === 1 ? 'Amanhã' : 'Em ' + d + ' dias'}</div></a>
+    <div class="badge ${today && !dn ? 'hot' : ''}">${today ? (dn ? 'Feito' : act ? 'Em andamento' : 'Hoje') : d === 1 ? 'Amanhã' : 'Em ' + d + ' dias'}</div></a>
     ${today ? chkBtn(dn ? 'd' : '.', `data-a="evtap" data-e="${e.id}"`, e.title + ': ' + (dn ? 'feito' : 'pendente') + '. Toque para alternar.', FX['ev' + e.id]) : ''}</div>`;
   }).join('') + '</div>' : '';
-  const all = pending === 0 && rem.every((e) => diff(e.date) !== 0 || S.evDone[e.id]);
+  const all = pending === 0 && rem.every((e) => diff(e.date) > 0 || S.evDone[e.id]);
   if (WAS === null) WAS = all; else { if (all && !WAS) setTimeout(() => { if ((location.hash || '#/') === '#/') { CEL = true; route(); } }, 700); WAS = all; }
   const cel = CEL ? `<div class="ov" role="dialog" aria-label="Parabéns"><div class="cel"><div class="scene">
     <img class="hf" src="data:image/webp;base64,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" alt="Pata do cachorro batendo palma com a mão de uma pessoa" width="170" height="172">
@@ -562,8 +622,8 @@ function renderSemana() {
     const wo = !!WOPEN[p.id];
     return `<div class="card wkc" style="margin:12px 20px 0"><div class="row" style="gap:10px;height:48px;position:relative"><button data-a="wopen" data-p="${p.id}" tabindex="-1" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;background:none;border:0;padding:0"></button><span style="position:relative;pointer-events:none;display:flex">${avatar(p, i)}</span><div style="flex:1;font-size:19px;font-weight:800;position:relative;pointer-events:none">${esc(p.name)}</div><a class="circ" style="position:relative" href="#/item/new?pet=${p.id}" aria-label="Adicionar item para ${esc(p.name)}">${ic('plus', 22, 2.6)}</a><button class="circ" style="position:relative" data-a="wopen" data-p="${p.id}" aria-expanded="${wo}" aria-label="${wo ? 'Recolher' : 'Expandir'} ${esc(p.name)}"><span style="display:flex;transform:rotate(${wo ? 180 : 0}deg)">${ic('down', 22, 2.8)}</span></button></div>${wo ? `<div style="text-align:center;font-size:12px;font-weight:800;color:#6B5A73;margin-top:2px">${wkLabel()}</div>` + head + (rows || '<div class="sub" style="padding:10px 0">Nenhuma tarefa ainda.</div>') : ''}</div>`;
   }).join('');
-  const od = S.events.filter((e) => diff(e.date) < 0 && !S.evDone[e.id]).sort((a, b) => a.date.localeCompare(b.date)).map((e) => {
-    const v = evVisual(e), pet = petById(e.pet), n = -diff(e.date);
+  const od = S.events.filter((e) => diff(e.end || e.date) < 0 && !S.evDone[e.id]).sort((a, b) => a.date.localeCompare(b.date)).map((e) => {
+    const v = evVisual(e), pet = petById(e.pet), n = -diff(e.end || e.date);
     return `<div class="row card" style="margin:8px 20px 0;gap:10px;padding:10px 14px"><a href="#/item/${e.id}" class="row" style="flex:1;min-width:0;gap:10px" aria-label="${esc(e.title)}, em atraso"><div style="width:40px;height:40px;border-radius:12px;flex:none;display:flex;align-items:center;justify-content:center;background:${v[0]};color:${v[1]}">${ic(v[2], 22)}</div><div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:800">${esc(e.title)}</div><div style="font-size:13px;font-weight:600;color:#6B5A73">${esc(pet ? pet.name : '')} · ${fmtDate(e.date)}${e.time ? ' · ' + esc(e.time) : ''}</div></div><div class="badge hot">${n === 1 ? 'Ontem' : 'Há ' + n + ' dias'}</div></a>${chkBtn('.', `data-a="evtap" data-e="${e.id}"`, e.title + ': em atraso. Toque para marcar como feito.')}</div>`;
   }).join('');
   const wd0 = -WI() + 7 * WOFF, up = S.events.filter((e) => diff(e.date) >= Math.max(wd0, 0) && diff(e.date) <= wd0 + 6).sort((a, b) => a.date.localeCompare(b.date) || (a.time || '99').localeCompare(b.time || '99')).map((e) => {
@@ -578,7 +638,7 @@ function renderSemana() {
 function renderAgenda() {
   if (!S.pets.length) return emptyPets('agenda', 'Agenda');
   const fs = [['all', 'Tudo'], ['con', 'Consultas'], ['vac', 'Vacinas'], ['med', 'Medicamentos'], ['out', 'Outros']];
-  const list = S.events.filter((e) => diff(e.date) >= 0 && (FILT === 'all' || e.kind === FILT)).sort((a, b) => a.date.localeCompare(b.date) || (a.time || '99').localeCompare(b.time || '99'));
+  const list = S.events.filter((e) => diff(e.end || e.date) >= 0 && (FILT === 'all' || e.kind === FILT)).sort((a, b) => a.date.localeCompare(b.date) || (a.time || '99').localeCompare(b.time || '99'));
   const remNames = ['no dia', '1 dia antes', '3 dias antes', '1 semana antes'];
   let out = '', last = '';
   list.forEach((e) => {
@@ -586,10 +646,129 @@ function renderAgenda() {
     const v = evVisual(e), pet = petById(e.pet), r = remNames.filter((n, i) => e.rem[i]).join(', ');
     out += `<a href="#/item/${e.id}" class="row card" style="margin-top:8px;gap:10px;padding:12px 14px"><div style="width:40px;height:40px;border-radius:12px;flex:none;display:flex;align-items:center;justify-content:center;background:${v[0]};color:${v[1]}">${ic(v[2], 22)}</div>
     <div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:800">${esc(e.title)}</div><div style="font-size:13px;font-weight:600;color:#6B5A73">${esc(pet ? pet.name : '')}${e.time ? ' · ' + esc(e.time) : ''}${e.clinic ? ' · ' + esc(e.clinic) : ''}</div>
-    ${e.loc ? `<div style="font-size:13px;font-weight:600;color:#6B5A73">${esc(e.loc)}</div>` : ''}${r ? `<div style="font-size:12px;font-weight:700;color:#5B2A6E;margin-top:2px">Lembrete: ${esc(r)}</div>` : ''}</div><div class="badge">${diff(e.date) === 0 ? 'Hoje' : 'Em ' + diff(e.date) + ' dias'}</div></a>`;
+    ${e.end && e.end > e.date ? `<div style="font-size:13px;font-weight:600;color:#6B5A73">${rangeText(e.date, e.end)}</div>` : ''}${e.loc ? `<div style="font-size:13px;font-weight:600;color:#6B5A73">${esc(e.loc)}</div>` : ''}${r ? `<div style="font-size:12px;font-weight:700;color:#5B2A6E;margin-top:2px">Lembrete: ${esc(r)}</div>` : ''}</div><div class="badge">${diff(e.date) < 0 ? 'Em andamento' : diff(e.date) === 0 ? 'Hoje' : 'Em ' + diff(e.date) + ' dias'}</div></a>`;
   });
   return shell(`<div class="pad"><div class="row" style="justify-content:space-between"><h1>Agenda</h1><a class="circ" href="#/item/new?type=3" aria-label="Novo compromisso">${ic('plus', 22, 2.6)}</a></div><div class="sub" style="margin-top:2px">Consultas, vacinas e remédios com data</div>
    <div class="chips">${fs.map((f) => `<button class="chip sm ${FILT === f[0] ? 'on' : ''}" aria-pressed="${FILT === f[0]}" data-a="filt" data-v="${f[0]}">${f[1]}</button>`).join('')}</div>${out || '<div class="sub" style="margin-top:24px">Nenhum compromisso por aqui.</div>'}</div>`, 'agenda');
+}
+
+/* ---------- seletores do app: lista, data, período e horário ---------- */
+let PK = null, INVW = null;
+const pad2 = (n) => String(n).padStart(2, '0');
+const addDays = (d0, n) => { const d = parse(d0); d.setDate(d.getDate() + n); return iso(d); };
+const nDays = (a, b) => Math.round((parse(b) - parse(a)) / 864e5) + 1;
+const cap1 = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+const dm = (d0, y) => { const d = parse(d0); return d.getDate() + ' ' + MESES[d.getMonth()].slice(0, 3) + (y ? ' ' + d.getFullYear() : ''); };
+const rangeText = (a, b) => (b && b > a ? dm(a) + ' – ' + dm(b) : dm(a));
+const daysText = (a, b) => { const n = nDays(a, b); return n + (n === 1 ? ' dia' : ' dias'); };
+const fieldDate = (d0) => shortDate(d0) + ' ' + parse(d0).getFullYear();
+const rangeField = (a, b) => (b > a ? dm(a, parse(a).getFullYear() !== parse(b).getFullYear()) + ' – ' + dm(b, true) : dm(a, true)) + ' · ' + daysText(a, b || a);
+const perStart = (f) => (isDated(f) ? f.date : f.from);
+const perEnd = (f) => (isDated(f) ? f.end : f.to);
+const setPer = (f, a, b) => { if (isDated(f)) { f.date = a; f.end = b; } else { f.from = a; f.to = b; } };
+function ensurePer(f) {
+  if (!f.period) return;
+  const a = perStart(f) || (isDated(f) ? plus(7) : TODAY()), b = perEnd(f);
+  if (!perStart(f) || !b || b < a) setPer(f, a, addDays(a, isDated(f) ? 1 : 6));
+}
+const pkOn = (id) => !!PK && PK.id === id;
+const DOW = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
+const TGRID = (() => { const a = []; for (let m = 0; m < 1440; m += 30) a.push(pad2(Math.floor(m / 60)) + ':' + pad2(m % 60)); return a; })();
+function parseT(v) {
+  v = String(v || '').trim();
+  let r, h, m;
+  if ((r = v.match(/^(\d{1,2})[:.h](\d{1,2})$/))) { h = +r[1]; m = r[2].length === 1 ? +r[2] * 10 : +r[2]; }
+  else if ((r = v.match(/^(\d{3,4})$/))) { const d = r[1].padStart(4, '0'); h = +d.slice(0, 2); m = +d.slice(2); }
+  else if ((r = v.match(/^(\d{1,2})$/))) { h = +r[1]; m = 0; }
+  else return '';
+  return h > 23 || m > 59 ? '' : pad2(h) + ':' + pad2(m);
+}
+function optsPop(items, cur, id, label) {
+  return `<div class="pop opts" role="listbox" aria-label="${esc(label)}">${items.map((x) => `<button type="button" role="option" class="opt" aria-selected="${x[0] === cur}" data-a="pkpick" data-k="${id}" data-v="${esc(x[0])}" ${x[0] === cur ? 'data-sel' : ''}>${esc(x[1])}</button>`).join('')}</div>`;
+}
+function calPop() {
+  const p = PK, T = TODAY();
+  const nb = (a, l, ico) => `<button type="button" class="circ" data-a="${a}" aria-label="${l}">${ic(ico, 22, 2.8, '#5B2A6E')}</button>`;
+  const hd = (title, v, lab, pl, nl) => `<div class="calh">${nb('pkprev', pl, 'back')}${v ? `<button type="button" class="cvt" data-a="pkview" data-v="${v}" aria-label="${lab}">${title}</button>` : `<span class="cvt n">${title}</span>`}${nb('pknext', nl, 'next')}</div>`;
+  let head, body, foot = '';
+  if (p.view === 'day') {
+    head = hd(cap1(MESES[p.m]) + ' ' + p.y, 'month', 'Escolher mês e ano', 'Mês anterior', 'Próximo mês');
+    const first = new Date(p.y, p.m, 1), dim = new Date(p.y, p.m + 1, 0).getDate(), lead = first.getDay(), total = Math.ceil((lead + dim) / 7) * 7;
+    let cells = DOW.map((x) => `<div class="cw" aria-hidden="true">${x}</div>`).join('');
+    const on = p.range && p.a && p.b && p.b > p.a;
+    for (let i = 0; i < total; i++) {
+      const d = new Date(p.y, p.m, 1 - lead + i), ds = iso(d), out = d.getMonth() !== p.m;
+      const sel = ds === p.a || (p.range && ds === p.b), mid = on && ds > p.a && ds < p.b;
+      const cc = (mid ? ' mid' : '') + (on && ds === p.a ? ' st' : '') + (on && ds === p.b ? ' en' : '');
+      const dis = p.max && ds > p.max;
+      cells += `<div class="cc${cc}"><button type="button" class="cd${out ? ' o' : ''}${ds === T ? ' t' : ''}${sel ? ' s' : ''}${mid ? ' m' : ''}" data-a="pkday" data-d="${ds}" ${sel ? 'data-sel aria-pressed="true"' : ''} ${dis ? 'disabled' : ''} aria-label="${esc(longDate(ds) + ' de ' + d.getFullYear())}">${d.getDate()}</button></div>`;
+    }
+    body = `<div class="cg">${cells}</div>`;
+    if (p.range) {
+      const txt = p.a && p.b ? rangeText(p.a, p.b) + ' · ' + daysText(p.a, p.b) : p.a ? 'Escolha o último dia' : 'Escolha o primeiro dia';
+      foot = `<div class="cft"><div style="flex:1;min-width:0"><small>Período</small><b>${txt}</b></div><button type="button" class="btn" data-a="pkapply" ${p.a ? '' : 'disabled'}>Aplicar</button></div>`;
+    }
+  } else if (p.view === 'month') {
+    head = hd(String(p.y), 'year', 'Escolher ano', 'Ano anterior', 'Próximo ano');
+    body = `<div class="cm">${MESES.map((m, i) => `<button type="button" class="cmb${i === p.m ? ' s' : ''}" data-a="pkmonth" data-v="${i}" ${i === p.m ? 'data-sel' : ''}>${cap1(m.slice(0, 3))}</button>`).join('')}</div>`;
+  } else {
+    head = hd(p.ys + '–' + (p.ys + 8), '', '', 'Anos anteriores', 'Próximos anos');
+    body = `<div class="cm">${Array.from({ length: 9 }, (_, i) => p.ys + i).map((y) => `<button type="button" class="cmb${y === p.y ? ' s' : ''}" data-a="pkyear" data-v="${y}" ${y === p.y ? 'data-sel' : ''}>${y}</button>`).join('')}</div>`;
+  }
+  return `<div class="pop cal" role="dialog" aria-label="${p.range ? 'Escolher período' : 'Escolher data'}">${head}${body}${foot}</div>`;
+}
+function openPK(id) {
+  if (id === 'cat' || id === 'fam') { PK = { id, k: 'opts', focus: '[data-sel]' }; return; }
+  const per = id === 'period', cur = per ? perStart(F) : id === 'nasc' ? PF.nasc : F.date, b = parse(cur || TODAY());
+  PK = { id, k: 'cal', range: per, view: 'day', y: b.getFullYear(), m: b.getMonth(), ys: b.getFullYear(), a: cur || '', b: per ? perEnd(F) || '' : '', max: id === 'nasc' ? TODAY() : '', focus: '[data-sel],.cd.t' };
+}
+function closePK() {
+  if (PK && PK.id === 'time' && PK.raw != null && F) { const t = parseT(PK.raw); if (t) F.times[PK.i] = t; }
+  PK = null;
+}
+function timePop() {
+  const i = PK.i, cur = F.times[i], raw = PK.raw;
+  let list = TGRID.slice(), sel = cur, msg = PK.err || '';
+  if (cur && !list.includes(cur)) { list.push(cur); list.sort(); }
+  if (raw != null && raw.trim()) {
+    const dg = raw.replace(/\D/g, ''), pf = /^[3-9]$/.test(dg) ? '0' + dg : dg, f = list.filter((x) => x.replace(':', '').indexOf(pf) === 0), t = parseT(raw);
+    list = f; sel = t && f.includes(t) ? t : (f[0] || '');
+    if (!f.length) msg = t ? 'Pressione Enter para usar ' + t + '.' : 'Digite um horário entre 00:00 e 23:59.';
+  }
+  return (msg ? `<div class="terr" role="alert" style="padding:10px 16px 2px">${esc(msg)}</div>` : '') + list.map((x) => `<button type="button" role="option" class="opt" tabindex="-1" aria-selected="${x === sel}" data-a="pktime" data-v="${x}" ${x === sel ? 'data-sel' : ''}>${x}</button>`).join('');
+}
+const timeScroll = (pop) => { const t = pop.querySelector('[data-sel]'); if (t) pop.scrollTop = Math.max(0, t.offsetTop - 96); };
+function openTime(input) {
+  const row = input.closest('.trow');
+  PK = { id: 'time', k: 'time', i: +input.dataset.i, raw: null, err: '' };
+  row.insertAdjacentHTML('beforeend', `<div class="pop opts" role="listbox" id="tpop" aria-label="Horários">${timePop()}</div>`);
+  input.setAttribute('aria-expanded', 'true');
+  const pop = row.querySelector('#tpop'); timeScroll(pop); pop.scrollIntoView({ block: 'nearest' });
+}
+function timeRefresh() {
+  const pop = document.getElementById('tpop'); if (!pop || !PK) return;
+  pop.innerHTML = timePop(); timeScroll(pop);
+  const inp = app.querySelector('[data-pk="time"][data-i="' + PK.i + '"]'); if (inp) inp.setAttribute('aria-invalid', PK.err ? 'true' : 'false');
+}
+function timeCommit() {
+  const raw = PK.raw == null ? '' : PK.raw;
+  if (!raw.trim()) { closePK(); route(); return; }
+  const t = parseT(raw);
+  if (!t) { PK.err = 'Digite um horário entre 00:00 e 23:59.'; timeRefresh(); return; }
+  F.times[PK.i] = t; PK = null; route();
+}
+const timeInput = (tm, i) => `<span class="tin"><input class="inp s" type="text" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="00:00" role="combobox" aria-autocomplete="list" aria-expanded="${pkOn('time') && PK.i === i}" aria-label="Horário ${i + 1}" data-f="tm" data-i="${i}" data-pk="time" data-a="tmopen" value="${esc(tm)}">${ic('clock', 22, 2.4)}</span>`;
+const swRow = (on, label, help) => `<button type="button" role="switch" aria-checked="${!!on}" class="swr" data-a="pertog"><span style="flex:1;min-width:0"><b>${label}</b><small>${help}</small></span><span class="swt" aria-hidden="true"><i></i></span></button>`;
+const dateBtn = (id, domId, text, ph, ico) => `<button type="button" class="pk${ph ? ' ph' : ''}" id="${domId}" data-a="pk" data-k="${id}" aria-haspopup="dialog" aria-expanded="${pkOn(id)}"><span>${esc(text)}</span>${ic(ico || 'cal', 22, 2.4)}</button>`;
+function perField(f) {
+  return `<label class="lbl" for="periodo">${f.type === 0 && !isDated(f) ? 'Período do tratamento' : 'Período'}${RQ}</label><div class="fld">${dateBtn('period', 'periodo', rangeField(perStart(f), perEnd(f)))}${pkOn('period') ? calPop() : ''}</div>`;
+}
+function pkPost() {
+  if (!PK || PK.id === 'time') return;
+  const pop = app.querySelector('.pop'); if (!pop) return;
+  if (PK.focus) { const n = pop.querySelector(PK.focus) || pop.querySelector('.cd:not(:disabled)'); if (n) n.focus({ preventScroll: true }); PK.focus = null; }
+  pop.scrollIntoView({ block: 'nearest' });
+  if (PK.k === 'opts') timeScroll(pop);
 }
 
 /* ---------- formulário de item ---------- */
@@ -634,16 +813,16 @@ function removeMembers(ms) {
 }
 function openItem(q, id) {
   const lastPet = S.pets[S.pets.length - 1];
-  const base = { type: 0, pets: lastPet ? [lastPet.id] : [], name: '', rep: 'rec', date: plus(7), unit: 'comp', whole: '1', frac: 'n', qty: '1', gotas: '', obs: '', times: [''], days: [true, true, true, true, true, true, true], freq: 'week', dom: '', clinic: '', loc: '', rem: [true, true, false, false], id: null, shN: 0 };
+  const base = { type: 0, pets: lastPet ? [lastPet.id] : [], name: '', rep: 'rec', date: plus(7), unit: 'comp', whole: '1', frac: 'n', qty: '1', gotas: '', obs: '', times: [''], days: [true, true, true, true, true, true, true], freq: 'week', dom: '', clinic: '', loc: '', rem: [true, true, false, false], id: null, shN: 0, period: false, end: '', from: '', to: '' };
   if (id && id !== 'new') {
     const ms = findMembers(id), m = ms.find((x) => x.obj.id === id) || ms[0];
     if (m) {
       const o = m.obj, pets = ms.map((x) => x.pet), shN = o.sh ? pets.length : 0;
       if (m.kind === 'task') {
         const d = o.dose || {};
-        return { ...base, id, pets, shN, type: o.kind === 'med' ? 0 : o.kind === 'racao' ? 1 : o.kind === 'passeio' ? 2 : 5, name: o.name, times: timesOf(o).slice(), obs: o.obs || '', days: o.days.slice(), freq: o.freq || 'week', dom: o.dom ? String(o.dom) : '', unit: d.unit || 'comp', whole: d.whole || '1', frac: d.frac || 'n', qty: d.qty || '1', gotas: d.gotas || '' };
+        return { ...base, id, pets, shN, type: o.kind === 'med' ? 0 : o.kind === 'racao' ? 1 : o.kind === 'passeio' ? 2 : 5, name: o.name, times: timesOf(o).slice(), obs: o.obs || '', days: o.days.slice(), freq: o.freq || 'week', dom: o.dom ? String(o.dom) : '', unit: d.unit || 'comp', whole: d.whole || '1', frac: d.frac || 'n', qty: d.qty || '1', gotas: d.gotas || '', from: o.from || '', to: o.to || '', period: !!(o.from || o.to) };
       }
-      return { ...base, id, pets, shN, type: o.kind === 'med' ? 0 : o.kind === 'con' ? 3 : o.kind === 'vac' ? 4 : 5, rep: 'date', name: o.title, date: o.date, times: [o.time || ''], clinic: o.clinic || '', loc: o.loc || '', rem: o.rem.slice(), obs: o.obs || '', ...(o.dose || {}), unit: (o.dose && o.dose.unit) || 'comp' };
+      return { ...base, id, pets, shN, type: o.kind === 'med' ? 0 : o.kind === 'con' ? 3 : o.kind === 'vac' ? 4 : 5, rep: 'date', name: o.title, date: o.date, end: o.end || '', period: !!o.end, times: [o.time || ''], clinic: o.clinic || '', loc: o.loc || '', rem: o.rem.slice(), obs: o.obs || '', ...(o.dose || {}), unit: (o.dose && o.dose.unit) || 'comp' };
     }
   }
   if (q.pet && petById(q.pet)) base.pets = [q.pet];
@@ -651,6 +830,7 @@ function openItem(q, id) {
   return base;
 }
 function renderItem() {
+  ensurePer(F);
   const f = F, edit = !!f.id, dated = isDated(f), month = isMonth(f), ok = validItem(f), ts = ftimes(f);
   const labels = ['Nome do medicamento', 'Tipo de ração (opcional)', 'Descrição (opcional)', 'Motivo ou especialidade', 'Nome da vacina', 'Título'];
   const nreq = f.type !== 1 && f.type !== 2;
@@ -659,11 +839,11 @@ function renderItem() {
   const obs = `<label class="lbl" for="obs">${f.type === 5 ? 'Observações' : 'Observação'} <small>(opcional)</small></label><input id="obs" class="inp" type="text" data-f="obs" value="${esc(f.obs)}" placeholder="${f.type === 5 ? 'Ex.: usar o limpador do armário' : 'Ex.: junto com a ração'}">`;
   let h = `<div style="margin-top:12px;font-size:13px;font-weight:600;color:#6B5A73"><span aria-hidden="true" style="color:#A6381F;font-weight:800">*</span> campo obrigatório</div>`;
   if (edit && f.shN > 1) h += `<div role="note" style="margin-top:12px;display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:16px;background:#EFE6F3;color:#4A3454"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5B2A6E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:1px"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.2 2.7-5.2 6-5.2s6 2 6 5.2"/><path d="M16 5.2a3.2 3.2 0 0 1 0 5.6M18 14.2c1.8.7 3 2.3 3 4.8"/></svg><div style="font-size:13px;font-weight:600;line-height:1.4"><b style="font-weight:800;color:#5B2A6E">Item compartilhado com ${f.shN} pets</b><br>Editar ou remover vale para todos. Caso queira remover de um dos pets, edite abaixo</div></div>`;
-  h += `<label class="lbl" for="tipo">Categoria${RQ}</label><div class="sel"><select id="tipo" data-f="type">${TYPES.map((n, i) => `<option value="${i}" ${f.type === i ? 'selected' : ''}>${n}</option>`).join('')}</select>${ic('down', 22, 2.8, '#5B2A6E')}</div>
+  h += `<label class="lbl" for="tipo">Categoria${RQ}</label><div class="fld">${dateBtn('cat', 'tipo', TYPES[f.type], false, 'down')}${pkOn('cat') ? optsPop(TYPES.map((n, i) => [String(i), n]), String(f.type), 'cat', 'Categoria') : ''}</div>
   <span class="lbl">Para qual pet?${RQ}</span>${petChips}
   <label class="lbl" for="nome">${labels[f.type]}${nreq ? RQ : ''}</label><input id="nome" class="inp" type="text" data-f="name" value="${esc(f.name)}" placeholder="${f.type === 5 ? 'Ex.: Limpar a orelha do pet' : 'Digite aqui'}">`;
   if (f.type === 0 || f.type === 5) h += `<span class="lbl">Repetição${RQ}</span>${chips(f.type === 5 ? [['date', 'Não repete'], ['rec', 'Repete']] : [['rec', 'Uso contínuo'], ['date', 'Pontual']], f.rep, 'rep')}`;
-  if (dated) h += `<label class="lbl" for="data">Data${RQ}</label><input id="data" class="inp w" type="date" data-f="date" value="${esc(f.date)}">`;
+  if (dated) h += swRow(f.period, 'Definir período', 'Para compromissos que duram mais de um dia.') + (f.period ? perField(f) : `<label class="lbl" for="data">Data${RQ}</label><div class="fld">${dateBtn('date', 'data', fieldDate(f.date))}${pkOn('date') ? calPop() : ''}</div>`);
   if (f.type === 0) {
     h += `<span class="lbl">Posologia${RQ}</span>${chips([['comp', 'Comprimido'], ['gotas', 'Gotas'], ['flac', 'Flaconete']], f.unit, 'unit')}`;
     if (f.unit === 'comp') h += `<span class="lbl" style="margin-top:12px">Comprimidos inteiros</span>${chips([['0', '0'], ['1', '1'], ['2', '2'], ['3', '3']], f.whole, 'whole')}<span class="lbl" style="margin-top:12px">Mais uma fração <small>(opcional)</small></span>${chips([['n', 'Nenhuma'], ['¼', '¼'], ['½', '½'], ['¾', '¾']], f.frac, 'frac')}`;
@@ -672,7 +852,7 @@ function renderItem() {
     h += `<div style="margin-top:10px;font-size:13px;font-weight:600;color:#6B5A73">Aparece na tela Hoje: <b style="color:#5B2A6E" id="prev">${esc(doseText(fDose()) || '—')}</b></div>`;
   }
   if (f.type === 0 || f.type === 5) h += obs;
-  h += `<span class="lbl">${ts.length > 1 ? 'Horários' : 'Horário'}${RQ}</span>` + ts.map((tm, i) => `<div class="trow"><input class="inp s" type="time" aria-label="Horário ${i + 1}" data-f="tm" data-i="${i}" value="${esc(tm)}">${tm ? `<span class="pchip">${ic(perOf(tm) === 'N' ? 'moon' : 'sun', 18, 2.2)}${PN[perOf(tm)]}</span>` : ''}${ts.length > 1 ? `<button type="button" class="trem" data-a="rmtime" data-v="${i}" aria-label="Remover horário ${i + 1}">${ic('x', 18, 2.4)}</button>` : ''}</div>`).join('');
+  h += `<span class="lbl">${ts.length > 1 ? 'Horários' : 'Horário'}${RQ}</span>` + ts.map((tm, i) => `<div class="trow">${timeInput(tm, i)}${tm ? `<span class="pchip">${ic(perOf(tm) === 'N' ? 'moon' : 'sun', 18, 2.2)}${PN[perOf(tm)]}</span>` : ''}${ts.length > 1 ? `<button type="button" class="trem" data-a="rmtime" data-v="${i}" aria-label="Remover horário ${i + 1}">${ic('x', 18, 2.4)}</button>` : ''}${pkOn('time') && PK.i === i ? `<div class="pop opts" role="listbox" id="tpop" aria-label="Horários">${timePop()}</div>` : ''}</div>`).join('');
   if (!dated && ts.length < 6) h += `<button type="button" class="addt" data-a="addtime">${ic('plus', 18, 2.4)}Adicionar horário</button>`;
   if (ts.some((t) => !t)) h += `<div style="margin-top:10px;font-size:13px;font-weight:700;color:#A6381F">Escolha um horário para continuar</div>`;
   if (!dated) {
@@ -681,6 +861,7 @@ function renderItem() {
     else h += `<span class="lbl">Dias da semana${RQ}</span><div class="days">${DABR.map((d, i) => `<button type="button" class="day ${f.days[i] ? 'on' : ''}" aria-pressed="${f.days[i]}" data-a="fday" data-v="${i}">${d}</button>`).join('')}</div>
     <div style="margin-top:8px;font-size:13px;font-weight:600;color:#6B5A73">${(() => { const n = f.days.filter(Boolean).length; return n === 7 ? 'Todos os dias' : n === 0 ? 'Escolha ao menos um dia' : n + (n === 1 ? ' dia por semana' : ' dias por semana'); })()}</div>`;
   }
+  if (!dated) h += swRow(f.period, 'Definir período', 'Os lembretes aparecem só nesses dias. Sem período, eles se repetem sem data final.') + (f.period ? perField(f) : '');
   if (f.type === 3 || f.type === 4) {
     h += `<label class="lbl" for="clinica">Clínica ou veterinário <small>(opcional)</small></label><input id="clinica" class="inp" type="text" data-f="clinic" value="${esc(f.clinic)}" placeholder="Digite aqui">`;
     if (f.type === 3) h += `<label class="lbl" for="local">Localização <small>(opcional)</small></label><input id="local" class="inp" type="text" data-f="loc" value="${esc(f.loc)}" placeholder="Endereço ou link do mapa">`;
@@ -711,13 +892,17 @@ function saveItem() {
     const id = prev ? prev.id : (i === 0 && reuse ? reuse : nid());
     if (!firstId) firstId = id;
     if (dated) {
-      const e = { id, pet: pid, kind: f.type === 0 ? 'med' : f.type === 3 ? 'con' : f.type === 4 ? 'vac' : 'out', title, date: f.date, time: ts[0], clinic: f.type === 3 || f.type === 4 ? f.clinic : '', loc: f.type === 3 ? f.loc : '', rem: f.rem.slice(), obs, dose: f.type === 0 ? { unit: f.unit, whole: f.whole, frac: f.frac, qty: f.qty, gotas: f.gotas } : undefined };
+      const e = { id, pet: pid, kind: f.type === 0 ? 'med' : f.type === 3 ? 'con' : f.type === 4 ? 'vac' : 'out', title, date: f.date, end: f.period && f.end > f.date ? f.end : undefined, time: ts[0], clinic: f.type === 3 || f.type === 4 ? f.clinic : '', loc: f.type === 3 ? f.loc : '', rem: f.rem.slice(), obs, dose: f.type === 0 ? { unit: f.unit, whole: f.whole, frac: f.frac, qty: f.qty, gotas: f.gotas } : undefined };
+      if (e.end === undefined) delete e.end;
+      if (prev && prev.inv) e.inv = prev.inv;
       if (sh) e.sh = sh;
       S.events.push(e);
     } else {
       const month = isMonth(f);
       const t = { id, name: title, kind: ['med', 'racao', 'passeio', '', '', 'outros'][f.type], p: perOf(ts[0]), time: ts[0], times: ts.slice(), dose: f.type === 0 ? fDose() : null, obs, days: month ? [true, true, true, true, true, true, true] : f.days.slice() };
       if (month) { t.freq = 'month'; t.dom = +f.dom; }
+      if (f.period && f.from) { t.from = f.from; if (f.to) t.to = f.to; }
+      if (prev && prev.inv) t.inv = prev.inv;
       const cc = prev ? prev.c : TODAY();
       if (cc) t.c = cc;
       if (sh) t.sh = sh;
@@ -756,7 +941,7 @@ const drow = (l, v) => `<div><div class="sec" style="margin:0;color:#6B5A73">${l
 const tile = (it, s, r) => { const v = itVisual(it); return `<div style="width:${s}px;height:${s}px;border-radius:${r}px;flex:none;display:flex;align-items:center;justify-content:center;background:${v[0]};color:${v[1]}">${ic(v[2], Math.round(s * 0.55), 2.2)}</div>`; };
 function sumCard(it) {
   const o = it.o;
-  const l2 = it.ev ? [itPets(it), shortDate(o.date), o.time].filter(Boolean).join(' · ') : [itPets(it), timesText(o)].filter(Boolean).join(' · ');
+  const l2 = it.ev ? [itPets(it), o.end && o.end > o.date ? rangeText(o.date, o.end) : shortDate(o.date), o.time].filter(Boolean).join(' · ') : [itPets(it), timesText(o)].filter(Boolean).join(' · ');
   const r = it.ev ? REMN.filter((n, i) => o.rem[i]).map((s) => s.toLowerCase()).join(', ') : '';
   return `<div class="card" style="display:flex;align-items:flex-start;gap:12px;padding:14px;text-align:left;border-radius:20px">${tile(it, 44, 14)}<div style="flex:1;min-width:0"><div style="font-size:16px;font-weight:800;line-height:1.2;overflow-wrap:anywhere">${esc(itTitle(it))}</div><div style="margin-top:2px;font-size:13px;font-weight:700;color:#4A3454">${esc(l2)}</div>${r ? `<div style="margin-top:8px;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#6B5A73">${ic('bell', 14, 2.4)}Lembrete: ${esc(r)}</div>` : ''}</div></div>`;
 }
@@ -766,34 +951,38 @@ function renderDetail(id) {
   const o = it.o, t = itTitle(it), dose = doseText(o.dose);
   let rows = drow(it.pets.length > 1 ? 'Pets' : 'Pet', esc(itPets(it)));
   if (it.ev) {
-    rows += drow('Data', esc(longDate(o.date)) + ` <span style="font-size:13px;font-weight:800;color:#5B2A6E">· ${relText(o.date)}</span>`);
+    if (o.end && o.end > o.date) rows += drow('Período', esc(rangeText(o.date, o.end)) + ` <span style="font-size:13px;font-weight:800;color:#5B2A6E">· ${daysText(o.date, o.end)}</span>`);
+    else rows += drow('Data', esc(longDate(o.date)) + ` <span style="font-size:13px;font-weight:800;color:#5B2A6E">· ${relText(o.date)}</span>`);
     if (o.time) rows += drow('Horário', esc(o.time) + ' · ' + PN[perOf(o.time)]);
   }
   if (dose) rows += drow('Dose', esc(dose));
   if (!it.ev) {
     rows += drow('Repetição', esc(repText(o)));
+    if (o.from && o.to) rows += drow('Período', esc(rangeText(o.from, o.to)) + ` <span style="font-size:13px;font-weight:800;color:#5B2A6E">· ${daysText(o.from, o.to)}</span>`);
+    else if (o.from || o.to) rows += drow('Período', o.from ? 'A partir de ' + esc(dm(o.from)) : 'Até ' + esc(dm(o.to)));
     const ts = timesOf(o).filter(Boolean);
     if (ts.length) rows += drow(ts.length > 1 ? 'Horários' : 'Horário', ts.map((tm) => tg(tm + ' · ' + PN[perOf(tm, o.p)])).join(''));
   }
   if (it.ev && o.clinic) rows += drow('Clínica ou veterinário', esc(o.clinic));
   if (it.ev && o.loc) rows += drow('Localização', esc(o.loc));
   if (o.obs) rows += drow('Observação', esc(o.obs));
+  if (o.inv) rows += drow('Google Agenda', `<span style="display:flex;align-items:center;gap:8px">${ic('check', 18, 3, '#5B2A6E')}${o.inv.n === 0 ? 'Adicionado só na sua agenda' : o.inv.n === 1 ? 'Convite enviado para 1 pessoa' : 'Convite enviado para ' + o.inv.n + ' pessoas'}</span>`);
   if (it.ev) { const r = REMN.filter((n, i) => o.rem[i]); if (r.length) rows += drow('Lembretes', r.map(tg).join('')); }
   const head = `<div class="row" style="margin:24px 20px 0;gap:12px">${tile(it, 56, 18)}<div style="flex:1;min-width:0"><div style="font-size:22px;line-height:1.15;font-weight:800;overflow-wrap:anywhere">${esc(t)}</div><div class="sub" style="margin-top:2px;color:#4A3454;font-weight:700">${esc(itKind(it) + ' · ' + itPets(it))}</div></div><a class="circ" href="#/item/${esc(id)}/edit" aria-label="Editar ${esc(t)}">${ic('edit', 20, 2.4)}</a></div>`;
-  return shell(topbar('Detalhes') + head + `<div class="card dl" style="margin:24px 20px 0;padding:6px 16px">${rows}</div>`, '', `<div class="foot" style="border-top:1px solid #EFE6F3"><a class="btn" href="#/item/${esc(id)}/agenda">Adicionar no Google Agenda</a></div>`);
+  return shell(topbar('Detalhes') + head + `<div class="card dl" style="margin:24px 20px 0;padding:6px 16px">${rows}</div>`, '', `<div class="foot" style="border-top:1px solid #EFE6F3"><a class="btn${o.inv ? ' out' : ''}" href="#/item/${esc(id)}/agenda">${o.inv ? 'Enviar novo convite no Google Agenda' : 'Adicionar no Google Agenda'}</a></div>`);
 }
 const myMail = () => (AUTH.user && AUTH.user.email ? AUTH.user.email.toLowerCase() : '');
 const mates = () => { const f = AUTH.fams.find((x) => x.id === AUTH.fid), me = myMail(); return f ? f.members.filter((m) => m !== me) : []; };
-const nextOcc = (o) => { for (let i = 0; i < 70; i++) if (occursOn(o, plus(i))) return plus(i); return TODAY(); };
+const nextOcc = (o) => { const off = o.from ? Math.max(0, diff(o.from)) : 0; for (let i = off; i < off + 70; i++) if (occursOn(o, plus(i))) return plus(i); return TODAY(); };
 function gcalUrl(it, emails) {
   const o = it.o, pad = (n) => String(n).padStart(2, '0');
   const ymd = (d) => d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate());
   const ymdhm = (d) => ymd(d) + 'T' + pad(d.getHours()) + pad(d.getMinutes()) + '00';
   const date = it.ev ? o.date : nextOcc(o), time = it.ev ? (o.time || '') : (timesOf(o).find(Boolean) || '');
-  const d0 = parse(date);
+  const d0 = parse(date), dE = it.ev && o.end && o.end > o.date ? parse(o.end) : d0;
   let dates;
-  if (time) { const [h, m] = time.split(':').map(Number), s = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate(), h, m); dates = ymdhm(s) + '/' + ymdhm(new Date(s.getTime() + 36e5)); }
-  else dates = ymd(d0) + '/' + ymd(new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() + 1));
+  if (time) { const [h, m] = time.split(':').map(Number), s = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate(), h, m), e = new Date(dE.getFullYear(), dE.getMonth(), dE.getDate(), h, m + 60); dates = ymdhm(s) + '/' + ymdhm(e); }
+  else dates = ymd(d0) + '/' + ymd(new Date(dE.getFullYear(), dE.getMonth(), dE.getDate() + 1));
   const lines = ['Pet: ' + itPets(it)], dose = doseText(o.dose);
   if (dose) lines.push('Dose: ' + dose);
   if (it.ev && o.clinic) lines.push('Clínica: ' + o.clinic);
@@ -805,6 +994,10 @@ function gcalUrl(it, emails) {
   if (!it.ev) {
     const n = o.days.filter(Boolean).length;
     p.recur = o.freq === 'month' ? 'RRULE:FREQ=MONTHLY;BYMONTHDAY=' + (+o.dom || 1) : n === 7 ? 'RRULE:FREQ=DAILY' : 'RRULE:FREQ=WEEKLY;BYDAY=' + GCODES.filter((c, i) => o.days[i]).join(',');
+    if (o.to) {
+      const t = parse(o.to), z = new Date(t.getFullYear(), t.getMonth(), t.getDate(), 23, 59, 59);
+      p.recur += ';UNTIL=' + (time ? z.getUTCFullYear() + pad(z.getUTCMonth() + 1) + pad(z.getUTCDate()) + 'T' + pad(z.getUTCHours()) + pad(z.getUTCMinutes()) + pad(z.getUTCSeconds()) + 'Z' : ymd(t));
+    }
   }
   if (emails.length) p.add = emails.join(',');
   return 'https://calendar.google.com/calendar/render?' + Object.keys(p).map((k) => k + '=' + encodeURIComponent(p[k])).join('&');
@@ -824,7 +1017,7 @@ function renderSend(id) {
   const note = multi ? `<div role="note" class="sub" style="margin:16px 20px 0;padding:12px 14px;border-radius:16px;background:#EFE6F3;color:#4A3454;font-size:13px;line-height:1.4">Este item tem mais de um horário. O evento usa o primeiro (${esc(timesOf(it.o).find(Boolean))}); os outros horários você adiciona direto no Google Agenda.</div>` : '';
   const sum = on.length === 0 ? 'Só na sua agenda, sem convidados' : on.length === 1 ? 'Convite para 1 pessoa' : 'Convite para ' + on.length + ' pessoas';
   const url = gcalUrl(it, on);
-  return shell(topbar('Adicionar na agenda') + `<div style="margin:24px 20px 0">${sumCard(it)}</div>` + note + list, '', `<div class="foot" style="border-top:1px solid #EFE6F3"><div style="text-align:center;font-size:13px;font-weight:700;color:#4A3454;margin-bottom:10px">${sum}</div><a class="btn" href="${esc(url)}" target="_blank" rel="noopener">Ir para o Google Agenda</a><a class="btn txt" href="#/" data-a="back" data-fb="#/">Agora não</a></div>`);
+  return shell(topbar('Adicionar na agenda') + `<div style="margin:24px 20px 0">${sumCard(it)}</div>` + note + list, '', `<div class="foot" style="border-top:1px solid #EFE6F3"><div style="text-align:center;font-size:13px;font-weight:700;color:#4A3454;margin-bottom:10px">${sum}</div><a class="btn" href="${esc(url)}" target="_blank" rel="noopener" data-a="gcal" data-n="${on.length}">Ir para o Google Agenda</a><a class="btn txt" href="#/" data-a="back" data-fb="#/">Agora não</a></div>`);
 }
 function renderOk(id) {
   const it = itemOf(id);
@@ -839,6 +1032,45 @@ function renderOk(id) {
     <a class="btn" style="margin-top:20px" href="#/item/${esc(id)}/agenda">Adicionar no Google Agenda</a>
   </div>`;
   return shell(body, '', `<div class="foot" style="border-top:1px solid #EFE6F3"><a class="btn out" href="#/agenda" data-a="back" data-fb="#/agenda">Fechar</a></div>`);
+}
+
+function renderConfirm(id) {
+  const it = itemOf(id);
+  if (!it) return renderHoje();
+  const n = INVW && INVW.id === id ? INVW.n : 0;
+  const sum = n === 0 ? 'Só na sua agenda, sem convidados' : n === 1 ? 'Convite para 1 pessoa' : 'Convite para ' + n + ' pessoas';
+  const body = `<div style="padding:96px 24px 0;display:flex;flex-direction:column;align-items:center;text-align:center">
+    <div style="width:84px;height:84px;border-radius:50%;background:#EFE6F3;color:#5B2A6E;display:flex;align-items:center;justify-content:center">${ic('cal', 44, 2.4)}</div>
+    <h1 class="sm" style="margin-top:24px;line-height:1.15">Você enviou o convite?</h1>
+    <p style="margin:10px 0 0;font-size:14px;font-weight:600;line-height:1.4;color:#4A3454">Confirme se você tocou em Salvar no Google Agenda. Assim o app registra que o convite foi enviado.</p>
+    <div style="align-self:stretch;margin-top:24px">${sumCard(it)}<div class="sub" style="margin-top:10px;font-size:13px">${sum}</div></div>
+  </div>`;
+  return shell(body, '', `<div class="foot" style="border-top:1px solid #EFE6F3"><button class="btn" data-a="invyes" data-id="${esc(id)}">Sim, enviei</button><button class="btn out" style="margin-top:8px" data-a="invno" data-id="${esc(id)}">Ainda não</button></div>`);
+}
+function renderSent(id) {
+  const it = itemOf(id);
+  if (!it) return renderHoje();
+  const n = it.o.inv ? it.o.inv.n : 0;
+  const msg = n === 0 ? 'O evento ficou só na sua agenda.' : n === 1 ? '1 pessoa vai receber o convite por e-mail e no Google Agenda.' : n + ' pessoas vão receber o convite por e-mail e no Google Agenda.';
+  const body = `<div style="padding:96px 24px 0;display:flex;flex-direction:column;align-items:center;text-align:center">
+    <div style="width:84px;height:84px;border-radius:50%;background:#EFE6F3;color:#5B2A6E;display:flex;align-items:center;justify-content:center">${ic('check', 44, 2.8)}</div>
+    <h1 class="sm" style="margin-top:24px;line-height:1.15">Convite enviado</h1>
+    <p style="margin:10px 0 0;font-size:14px;font-weight:600;line-height:1.4;color:#4A3454">${msg}</p>
+    <div style="align-self:stretch;margin-top:24px">${sumCard(it)}</div>
+  </div>`;
+  return shell(body, '', `<div class="foot" style="border-top:1px solid #EFE6F3"><button class="btn" data-a="invclose" data-id="${esc(id)}">Fechar</button></div>`);
+}
+const clearInvw = () => { INVW = null; try { localStorage.removeItem('pethos-invw'); } catch (e) {} };
+function checkInvw() {
+  if (document.visibilityState !== 'visible' || (CLOUD_MODE && AUTH.phase !== 'ready')) return;
+  let w = INVW;
+  if (!w) { try { w = JSON.parse(localStorage.getItem('pethos-invw') || 'null'); } catch (e) { w = null; } }
+  if (!w) return;
+  const age = Date.now() - w.t;
+  if (age > 6 * 36e5 || !itemOf(w.id)) { clearInvw(); return; }
+  if (age < 1500) return;
+  INVW = w;
+  if (location.hash !== '#/item/' + w.id + '/enviou') location.hash = '#/item/' + w.id + '/enviou';
 }
 
 /* ---------- lista de pets ---------- */
@@ -883,10 +1115,10 @@ function renderPet() {
   <div class="photo"><div class="pic">${p.photo ? `<img src="${esc(p.photo)}" alt="Foto de ${esc(p.name)}">` : paw(52)}</div><label for="foto" aria-label="Escolher foto">${ic('cam', 22, 2.4)}</label><input id="foto" type="file" accept="image/*" data-f="photo"></div>
   <label class="lbl" for="pnome">Nome</label><input id="pnome" class="inp" type="text" data-f="name" value="${esc(p.name)}" placeholder="Nome do pet">
   <span class="lbl">Idade</span>${chips([['nasc', 'Data de nascimento'], ['idade', 'Idade aproximada']], p.mode, 'pmode')}
-  ${p.mode === 'nasc' ? `<label class="lbl" for="nasc">Data de nascimento</label><input id="nasc" class="inp w" type="date" data-f="nasc" value="${esc(p.nasc)}">` : `<div class="row" style="gap:12px;align-items:flex-start"><div><label class="lbl" for="anos">Anos</label><input id="anos" class="inp" style="width:120px" type="number" min="0" inputmode="numeric" data-f="anos" value="${esc(p.anos)}"></div><div><label class="lbl" for="meses">Meses</label><input id="meses" class="inp" style="width:120px" type="number" min="0" max="11" inputmode="numeric" data-f="meses" value="${esc(p.meses)}"></div></div>`}
+  ${p.mode === 'nasc' ? `<label class="lbl" for="nasc">Data de nascimento</label><div class="fld">${dateBtn('nasc', 'nasc', p.nasc ? fieldDate(p.nasc) : 'Escolha a data', !p.nasc)}${pkOn('nasc') ? calPop() : ''}</div>` : `<div class="row" style="gap:12px;align-items:flex-start"><div><label class="lbl" for="anos">Anos</label><input id="anos" class="inp" style="width:120px" type="number" min="0" inputmode="numeric" data-f="anos" value="${esc(p.anos)}"></div><div><label class="lbl" for="meses">Meses</label><input id="meses" class="inp" style="width:120px" type="number" min="0" max="11" inputmode="numeric" data-f="meses" value="${esc(p.meses)}"></div></div>`}
   ${edit ? `<div class="sec">Rotina de ${esc(pet.name)}</div>${list(meds, (t) => `<a class="item" href="#/item/${t.id}"><div class="tname"><b>${esc(t.name)}</b><span>${esc([doseText(t.dose), (t.freq === 'month' ? 'Todo dia ' + t.dom + ' · ' : '') + timesText(t), t.obs].filter(Boolean).join(' · '))}</span></div></a>`, 'Nada na rotina ainda.')}
   <a class="dash" style="margin:8px 0 0" href="#/item/new?pet=${pet.id}">${ic('plus', 18, 2.8)}Adicionar à rotina</a>
-  <div class="sec">Compromissos de ${esc(pet.name)}</div>${list(evs, (e) => `<a class="item" href="#/item/${e.id}"><div class="tname"><b>${esc(e.title)}</b><span>${KIND[e.kind]} · ${fmtDate(e.date)}${e.time ? ' · ' + esc(e.time) : ''}</span></div></a>`, 'Nenhum compromisso.')}
+  <div class="sec">Compromissos de ${esc(pet.name)}</div>${list(evs, (e) => `<a class="item" href="#/item/${e.id}"><div class="tname"><b>${esc(e.title)}</b><span>${KIND[e.kind]} · ${e.end && e.end > e.date ? rangeText(e.date, e.end) : fmtDate(e.date)}${e.time ? ' · ' + esc(e.time) : ''}</span></div></a>`, 'Nenhum compromisso.')}
   <a class="dash" style="margin:8px 0 0" href="#/item/new?pet=${pet.id}&type=3">${ic('plus', 18, 2.8)}Adicionar compromisso</a>` : '<div class="sub" style="margin-top:20px">Depois de salvar, você poderá adicionar a rotina e os compromissos.</div>'}</div>`;
   const foot = `<div class="foot"><button class="btn" data-a="savepet">${edit ? 'Salvar alterações' : 'Adicionar pet'}</button>${edit ? '<button class="btn ghost" data-a="delpet">Remover pet</button>' : ''}</div>`;
   return shell(body, '', foot);
@@ -919,7 +1151,7 @@ function renderFamilia() {
   const f = AUTH.fams.find((x) => x.id === AUTH.fid);
   if (!f) return renderPets();
   const me = AUTH.user.email.toLowerCase(), own = f.owner === me;
-  const sel = AUTH.fams.length > 1 ? `<label class="lbl" for="famsel">Família</label><div class="sel"><select id="famsel" data-f="fam">${AUTH.fams.map((x) => `<option value="${x.id}" ${x.id === f.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select>${ic('down', 20, 2.6)}</div>` : '';
+  const sel = AUTH.fams.length > 1 ? `<label class="lbl" for="famsel">Família</label><div class="fld">${dateBtn('fam', 'famsel', f.name, false, 'down')}${pkOn('fam') ? optsPop(AUTH.fams.map((x) => [x.id, x.name]), f.id, 'fam', 'Família') : ''}</div>` : '';
   const mem = f.members.map((m) => `<div class="row" style="gap:10px;min-height:52px"><div style="flex:1;min-width:0;font-size:15px;font-weight:700;overflow:hidden;text-overflow:ellipsis">${esc(m)}${m === me ? ' <small style="color:#6B5A73">(você)</small>' : ''}</div>${m === f.owner ? '<span class="badge">Administrador</span>' : own ? `<button class="circ" data-a="rmmem" data-m="${esc(m)}" aria-label="Remover ${esc(m)}">${ic('x', 18, 2.8)}</button>` : ''}</div>`).join('');
   const add = own ? `<label class="lbl" for="newmail">Adicionar pessoa pelo e-mail Google</label><input class="inp" id="newmail" type="email" inputmode="email" autocapitalize="none" placeholder="email@gmail.com"><button class="btn" style="margin-top:10px;height:52px" data-a="addmem">Adicionar</button>` : '<div class="sub" style="margin-top:16px">Só o administrador adiciona ou remove pessoas.</div>';
   return shell(`${topbar('Família', '#/pets')}<div style="padding:0 20px 8px">${sel}<div class="card" style="margin-top:20px;padding:14px 16px"><div style="font-size:13px;font-weight:700;color:#6B5A73">Conectado como</div><div style="font-size:15px;font-weight:800;overflow:hidden;text-overflow:ellipsis">${esc(me)}</div><button class="btn ghost" style="color:#5B2A6E;border-color:#8B6F9B;margin-top:12px" data-a="logout">Sair e entrar com outra conta</button></div>${FEDIT !== null && own ? `<div class="row" style="margin-top:28px;gap:8px"><input class="inp" id="famrename" data-f="famname" aria-label="Nome da família" maxlength="40" value="${esc(FEDIT)}" style="margin-top:0"><button class="circ" data-a="famsave" aria-label="Salvar nome">${ic('check', 20, 2.8)}</button><button class="circ" data-a="famcancel" aria-label="Cancelar">${ic('x', 20, 2.8)}</button></div>` : `<div class="row" style="margin-top:28px;gap:4px"><div class="sec" style="margin:0;min-width:0">${esc(f.name)} · ${f.members.length} ${f.members.length === 1 ? 'pessoa' : 'pessoas'}</div>${own && CL.rename ? `<button class="circ" data-a="famedit" aria-label="Editar nome da família">${ic('edit', 18, 2.4)}</button>` : ''}</div>`}<div class="card" style="margin-top:8px;padding:6px 16px">${mem}</div>${add}
@@ -963,11 +1195,14 @@ function route(reset) {
   const q = Object.fromEntries(new URLSearchParams(qs || ''));
   const seg = path.split('/').filter(Boolean);
   const key = h;
+  if (key !== curKey || reset) PK = null;
   let html;
   if (seg[0] === 'item') {
     if (seg[1] !== 'new' && !seg[2]) html = renderDetail(seg[1]);
     else if (seg[2] === 'agenda') { if (!INV || INV.id !== seg[1] || key !== curKey) INV = { id: seg[1], sel: Object.fromEntries(mates().map((m) => [m, true])), tip: false }; html = renderSend(seg[1]); }
     else if (seg[2] === 'ok') html = renderOk(seg[1]);
+    else if (seg[2] === 'enviou') html = renderConfirm(seg[1]);
+    else if (seg[2] === 'enviado') html = renderSent(seg[1]);
     else { if (!F || reset || key !== curKey) F = openItem(q, seg[1]); html = renderItem(); }
   }
   else if (seg[0] === 'pet') {
@@ -995,6 +1230,8 @@ function route(reset) {
       if (Math.abs(dy) > 2 && el.animate) el.animate([{ transform: 'translateY(' + dy + 'px)', boxShadow: '0 0 0 3px rgba(91,42,110,.14)' }, { transform: 'none', boxShadow: '0 0 0 0 rgba(91,42,110,0)' }], { duration: 1500, easing: 'cubic-bezier(.25,.8,.25,1)' });
     });
   }
+  if (TOASTN) { app.appendChild(TOASTN); placeToast(); }
+  pkPost();
 }
 const NAV = [location.hash || '#/'];
 let POPPING = false;
@@ -1024,28 +1261,81 @@ window.addEventListener('hashchange', () => {
 });
 
 /* ---------- eventos ---------- */
+const PKA = new Set(['pk', 'pkpick', 'pkday', 'pkview', 'pkprev', 'pknext', 'pkmonth', 'pkyear', 'pkapply', 'pktime', 'tmopen']);
+function ensureTime(t) {
+  if (pkOn('time') && PK.i === +t.dataset.i) return;
+  if (PK) { PK = null; route(); const n = app.querySelector('[data-pk="time"][data-i="' + t.dataset.i + '"]'); if (n) n.focus(); return; }
+  openTime(t);
+}
+function pkAct(el, a) {
+  const d = el.dataset;
+  if (a === 'pk') { if (pkOn(d.k)) PK = null; else openPK(d.k); route(); }
+  else if (a === 'tmopen') ensureTime(el);
+  else if (a === 'pkpick') {
+    if (d.k === 'cat') F.type = +d.v;
+    else if (d.k === 'fam') { PK = null; AUTH.fid = d.v; save(); applyFams(AUTH.fams); return; }
+    PK = null; route();
+  }
+  else if (a === 'pktime') { F.times[PK.i] = d.v; PK = null; route(); }
+  else if (a === 'pkday') {
+    if (!PK.range) { if (PK.id === 'nasc') PF.nasc = d.d; else F.date = d.d; PK = null; route(); return; }
+    if (!PK.a || PK.b) { PK.a = d.d; PK.b = ''; } else if (d.d < PK.a) { PK.b = PK.a; PK.a = d.d; } else PK.b = d.d;
+    const c = parse(d.d); PK.y = c.getFullYear(); PK.m = c.getMonth(); PK.focus = '[data-d="' + d.d + '"]'; route();
+  }
+  else if (a === 'pkview') { PK.view = d.v; if (d.v === 'year') PK.ys = PK.y; PK.focus = '[data-sel]'; route(); }
+  else if (a === 'pkprev' || a === 'pknext') {
+    const k = a === 'pkprev' ? -1 : 1;
+    if (PK.view === 'day') { const x = new Date(PK.y, PK.m + k, 1); PK.y = x.getFullYear(); PK.m = x.getMonth(); } else if (PK.view === 'month') PK.y += k; else PK.ys += 9 * k;
+    PK.focus = '[data-a="' + a + '"]'; route();
+  }
+  else if (a === 'pkmonth') { PK.m = +d.v; PK.view = 'day'; PK.focus = '[data-sel],.cd.t'; route(); }
+  else if (a === 'pkyear') { PK.y = +d.v; PK.view = 'month'; PK.focus = '[data-sel]'; route(); }
+  else if (a === 'pkapply') { setPer(F, PK.a, PK.b || PK.a); PK = null; route(); }
+}
 app.addEventListener('click', (ev) => {
   const el = ev.target.closest('[data-a]');
+  if (PK && !ev.target.closest('.pop') && !(el && PKA.has(el.dataset.a))) { closePK(); if (!el) { route(); return; } }
   if (!el) return;
   const a = el.dataset.a;
+  if (PKA.has(a)) { pkAct(el, a); return; }
   if (a === 'back') { ev.preventDefault(); goBack(el.dataset.fb); return; }
   const em = () => (document.getElementById('newmail') || {}).value || '';
   const fam = () => AUTH.fams.find((x) => x.id === AUTH.fid);
-  if (a === 'login') { AUTH.err = ''; AUTH.busy = true; route(); CL.signIn().catch((e) => { AUTH.busy = false; AUTH.err = e && e.code === 'auth/popup-closed-by-user' ? '' : 'Não foi possível entrar. Tente de novo.'; route(); }); }
+  if (a === 'pertog') {
+    F.period = !F.period;
+    if (F.period) { const dt = isDated(F), st = (dt ? F.date : F.from) || (dt ? plus(7) : TODAY()); setPer(F, st, addDays(st, dt ? 1 : 6)); openPK('period'); }
+    else { if (isDated(F)) F.end = ''; else { F.from = ''; F.to = ''; } PK = null; }
+    route();
+  }
+  else if (a === 'gcal') { INVW = { id: INV.id, n: +el.dataset.n, t: Date.now() }; try { localStorage.setItem('pethos-invw', JSON.stringify(INVW)); } catch (e) {} }
+  else if (a === 'invyes') {
+    const id = el.dataset.id, n = INVW && INVW.id === id ? INVW.n : 0;
+    findMembers(id).forEach((m) => { m.obj.inv = { n, d: TODAY() }; });
+    clearInvw(); save(); location.hash = '#/item/' + id + '/enviado';
+  }
+  else if (a === 'invno') { clearInvw(); goBack('#/item/' + el.dataset.id + '/agenda'); }
+  else if (a === 'invclose') {
+    const pre = '#/item/' + el.dataset.id, isIt = (h) => h === pre || h.indexOf(pre + '/') === 0;
+    while (NAV.length > 1 && isIt(NAV[NAV.length - 1])) NAV.pop();
+    if (isIt(NAV[NAV.length - 1])) NAV[NAV.length - 1] = '#/agenda';
+    const dest = NAV[NAV.length - 1];
+    POPPING = true; if (location.hash === dest) { POPPING = false; route(true); } else location.hash = dest;
+  }
+  else if (a === 'login') { AUTH.err = ''; AUTH.busy = true; route(); CL.signIn().catch((e) => { AUTH.busy = false; AUTH.err = e && e.code === 'auth/popup-closed-by-user' ? '' : 'Não foi possível entrar. Tente de novo.'; route(); }); }
   else if (a === 'logout') { CL.signOut(); location.hash = '#/'; }
   else if (a === 'mkfam') {
     const n = ((document.getElementById('famname') || {}).value || '').trim().slice(0, 40) || 'Minha família';
-    CL.create(n, AUTH.user.email.toLowerCase()).then((id) => { AUTH.fid = id; save(); if (AUTH.fams.some((x) => x.id === id)) applyFams(AUTH.fams); }).catch(() => toast('Não consegui criar a família.'));
+    CL.create(n, AUTH.user.email.toLowerCase()).then((id) => { AUTH.fid = id; save(); if (AUTH.fams.some((x) => x.id === id)) applyFams(AUTH.fams); }).catch(() => toast('Não consegui criar a família.', 'err'));
   }
   else if (a === 'addmem') {
     const m = em().trim().toLowerCase(), f = fam();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)) toast('Digite um e-mail válido.');
-    else if (f.members.includes(m)) toast('Esse e-mail já está na família.');
-    else if (f.members.length >= 20) toast('Limite de 20 pessoas por família.');
-    else CL.setMembers(f.id, f.members.concat(m)).catch(() => toast('Não consegui adicionar.'));
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)) toast('Digite um e-mail válido.', 'err');
+    else if (f.members.includes(m)) toast('Esse e-mail já está na família.', 'err');
+    else if (f.members.length >= 20) toast('Limite de 20 pessoas por família.', 'err');
+    else CL.setMembers(f.id, f.members.concat(m)).catch(() => toast('Não consegui adicionar.', 'err'));
   }
-  else if (a === 'rmmem') { const f = fam(); if (confirm('Remover ' + el.dataset.m + ' da família?')) CL.setMembers(f.id, f.members.filter((x) => x !== el.dataset.m)).catch(() => toast('Não consegui remover.')); }
-  else if (a === 'delfam') { const f = fam(); if (confirm('Excluir a família "' + f.name + '" com todos os pets e compromissos? Isso não pode ser desfeito.')) { AUTH.fid = null; CL.remove(f.id).catch(() => toast('Não consegui excluir.')); } }
+  else if (a === 'rmmem') { const f = fam(); if (confirm('Remover ' + el.dataset.m + ' da família?')) CL.setMembers(f.id, f.members.filter((x) => x !== el.dataset.m)).catch(() => toast('Não consegui remover.', 'err')); }
+  else if (a === 'delfam') { const f = fam(); if (confirm('Excluir a família "' + f.name + '" com todos os pets e compromissos? Isso não pode ser desfeito.')) { AUTH.fid = null; CL.remove(f.id).catch(() => toast('Não consegui excluir.', 'err')); } }
   else if (a === 'admref') { ADM = null; route(); }
   else if (a === 'tap') {
     holdOrder(); const id = el.dataset.t, nx = NEXT[S.st[id + '|' + TODAY()] || '.']; S.st[id + '|' + TODAY()] = nx; FX = { [id]: nx === 'd' }; save(); route();
@@ -1076,7 +1366,7 @@ app.addEventListener('click', (ev) => {
   else if (a === 'famsave') {
     const f = fam(), n = (FEDIT || '').trim().slice(0, 40);
     if (!n || n === f.name) { FEDIT = null; route(); }
-    else CL.rename(f.id, n).then(() => { FEDIT = null; toast('Nome da família atualizado.'); route(); }).catch(() => toast('Não consegui alterar o nome.'));
+    else CL.rename(f.id, n).then(() => { FEDIT = null; toast('Nome da família atualizado.', 'ok'); route(); }).catch(() => toast('Não consegui alterar o nome.', 'err'));
   }
   else if (a === 'fday') { const i = +el.dataset.v; F.days[i] = !F.days[i]; route(); }
   else if (a === 'frem') { const i = +el.dataset.v; F.rem[i] = !F.rem[i]; route(); }
@@ -1084,7 +1374,7 @@ app.addEventListener('click', (ev) => {
     if (!validItem(F)) return;
     const isNew = !F.id, dated = isDated(F), id = saveItem();
     F = null;
-    if (isNew && dated && id) { NAV.pop(); location.hash = '#/item/' + id + '/ok'; } else goBack('#/');
+    if (isNew && dated && id) { NAV.pop(); location.hash = '#/item/' + id + '/ok'; } else { goBack('#/'); if (!isNew) toast('Alterações salvas', 'ok'); }
   }
   else if (a === 'inv') { INV.sel[el.dataset.m] = el.checked; route(); const n = [...app.querySelectorAll('input[data-m]')].find((i) => i.dataset.m === el.dataset.m); if (n) n.focus(); }
   else if (a === 'invall') { const ms = mates(), all = ms.every((m) => INV.sel[m]); ms.forEach((m) => { INV.sel[m] = !all; }); route(); const n = app.querySelector('[data-a="invall"]'); if (n) n.focus(); }
@@ -1095,14 +1385,20 @@ app.addEventListener('click', (ev) => {
     if (NAV.length > 2 && NAV[NAV.length - 2] === '#/item/' + id) NAV.splice(NAV.length - 2, 1);
     goBack('#/');
   }
-  else if (a === 'savepet') { savePet(); PF = null; location.hash = '#/pets'; }
+  else if (a === 'savepet') { const was = !!PF.id; savePet(); PF = null; location.hash = '#/pets'; if (was) toast('Alterações salvas', 'ok'); }
   else if (a === 'delpet') { S.pets = S.pets.filter((p) => p.id !== PF.id); save(); PF = null; location.hash = '#/pets'; }
 });
 app.addEventListener('input', (ev) => {
   const k = ev.target.dataset.f; if (!k || ev.target.type === 'file') return;
   if (k === 'famname') { FEDIT = ev.target.value; return; }
   if (F && location.hash.indexOf('#/item') === 0) {
-    if (k === 'tm') F.times[+ev.target.dataset.i] = ev.target.value; else F[k] = ev.target.value;
+    if (k === 'tm') {
+      const raw = ev.target.value, ix = +ev.target.dataset.i;
+      if (!(pkOn('time') && PK.i === ix)) { if (PK) { PK = null; route(); return; } openTime(ev.target); }
+      PK.raw = raw; PK.err = '';
+      if (/^(\d{1,2}:\d{2}|\d{4})$/.test(raw.trim())) { const t = parseT(raw); if (t) F.times[ix] = t; }
+      timeRefresh();
+    } else F[k] = ev.target.value;
     if (k === 'gotas') { const pv = document.getElementById('prev'); if (pv) pv.textContent = doseText(fDose()) || '—'; }
     const sb = document.querySelector('[data-a="saveitem"]'); if (sb) sb.disabled = !validItem(F);
   }
@@ -1110,14 +1406,36 @@ app.addEventListener('input', (ev) => {
 });
 app.addEventListener('change', (ev) => {
   const t = ev.target, k = t.dataset.f; if (!k) return;
-  if (k === 'fam') { AUTH.fid = t.value; save(); applyFams(AUTH.fams); }
-  else if (k === 'type') { F.type = +t.value; route(); }
-  else if (k === 'tm') { F.times[+t.dataset.i] = t.value; route(); }
-  else if (k === 'photo' && t.files && t.files[0]) shrink(t.files[0], (d) => { PF.photo = d; route(); });
+  if (k === 'photo' && t.files && t.files[0]) shrink(t.files[0], (d) => { PF.photo = d; route(); });
 });
+app.addEventListener('focusin', (ev) => { const t = ev.target; if (t.matches && t.matches('[data-pk="time"]')) { ensureTime(t); if (t.select) t.select(); } });
+app.addEventListener('keydown', (ev) => {
+  const t = ev.target;
+  if (t.matches && t.matches('[data-pk="time"]')) {
+    if (ev.key === 'Enter') { ev.preventDefault(); if (PK && PK.id === 'time') timeCommit(); }
+    else if (ev.key === 'ArrowDown') { const o = app.querySelector('#tpop .opt[aria-selected="true"], #tpop .opt'); if (o) { ev.preventDefault(); o.focus(); } }
+  } else if (t.classList && t.classList.contains('opt')) {
+    const list = [...t.parentNode.querySelectorAll('.opt')], i = list.indexOf(t);
+    if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
+      ev.preventDefault(); const n = list[i + (ev.key === 'ArrowDown' ? 1 : -1)];
+      if (n) n.focus(); else if (ev.key === 'ArrowUp' && PK && PK.id === 'time') { const inp = app.querySelector('[data-pk="time"][data-i="' + PK.i + '"]'); if (inp) inp.focus(); }
+    } else if (ev.key === 'Home') { ev.preventDefault(); list[0].focus(); } else if (ev.key === 'End') { ev.preventDefault(); list[list.length - 1].focus(); }
+  } else if (t.classList && t.classList.contains('cd')) {
+    const dd = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[ev.key];
+    if (dd) { ev.preventDefault(); const n = app.querySelector('.cd[data-d="' + addDays(t.dataset.d, dd) + '"]'); if (n && !n.disabled) n.focus(); }
+  }
+});
+document.addEventListener('keydown', (ev) => {
+  if (ev.key !== 'Escape' || !PK) return;
+  const id = PK.id; closePK(); route();
+  if (id !== 'time') { const n = app.querySelector('[data-a="pk"][data-k="' + id + '"]'); if (n) n.focus(); }
+});
+document.addEventListener('visibilitychange', checkInvw);
+window.addEventListener('pageshow', checkInvw);
+window.addEventListener('focus', checkInvw);
 // arrastar da esquerda para a direita volta
 let sw = null;
-const swStart = (x, y, target) => { sw = target.closest('input,select,textarea,.days,.chips') ? null : { x, y, t: Date.now(), wk: !!target.closest('.wkc') }; };
+const swStart = (x, y, target) => { sw = target.closest('input,select,textarea,.days,.chips,.pop') ? null : { x, y, t: Date.now(), wk: !!target.closest('.wkc') }; };
 const swEnd = (x, y) => {
   if (!sw) return;
   const dx = x - sw.x, dy = y - sw.y, dt = Date.now() - sw.t, sw0 = sw;
@@ -1133,6 +1451,7 @@ app.addEventListener('pointerdown', (ev) => { if (ev.pointerType === 'mouse') sw
 app.addEventListener('pointerup', (ev) => { if (ev.pointerType === 'mouse') swEnd(ev.clientX, ev.clientY); });
 if (!CLOUD_MODE && migrate()) save();
 if (CLOUD_MODE) { route(true); startCloud(); } else route(true);
+setTimeout(checkInvw, 1200);
 window.addEventListener('offline', () => toast('Sem conexão. As alterações serão enviadas quando voltar.'));
 window.addEventListener('online', () => toast('Conexão de volta.'));
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
