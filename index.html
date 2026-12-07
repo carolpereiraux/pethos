@@ -114,6 +114,8 @@ input.ck{width:26px;height:26px;margin:0;flex:none;accent-color:#5B2A6E;cursor:p
 .tabs{height:76px;flex:none;background:#fff;border-top:1px solid #EFE6F3;display:flex;padding-bottom:10px}
 .tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#6B5A73;font-size:12px;font-weight:700}
 .tab.on{color:#5B2A6E;font-weight:800}
+.tic{position:relative;display:flex}
+.tbg{position:absolute;top:-6px;left:50%;margin-left:6px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#A6381F;color:#fff;font-size:12px;font-weight:800;line-height:20px;text-align:center;box-sizing:border-box;border:2px solid #fff;line-height:16px}
 .hd{display:flex;align-items:center;gap:8px;height:30px;margin-top:8px;color:#5B2A6E;font-weight:800;font-size:12px;letter-spacing:.06em;text-transform:uppercase}
 .time{width:46px;font-size:13px;font-weight:800;color:#5B2A6E}
 .tname{flex:1;min-width:0}
@@ -527,11 +529,12 @@ const WORDS = { '.': 'pendente', d: 'feito', x: 'pulou' };
 
 /* ---------- componentes ---------- */
 const chkBtn = (s, attrs, label, fx) => `<button class="chk ${s === 'd' ? 'd' : s === 'x' ? 'x' : ''}" ${attrs} aria-label="${esc(label)}">${s === 'd' ? (fx ? sparks() : '') + ic('check', 22, 3, '#fff') : s === 'x' ? ic('x', 18, 3, '#A6381F') : ''}</button>`;
+const shopN = () => Object.values(S.shop).filter((x) => !x.done && !x.del).length;
 const tabs = (on) => `<nav class="tabs${on ? '' : ' nomob'}" aria-label="Principal">
   <a class="tab ${on === 'hoje' ? 'on' : ''}" ${on === 'hoje' ? 'aria-current="page" ' : ''}href="#/">${ic('circ', 24)}Hoje</a>
   <a class="tab ${on === 'semana' ? 'on' : ''}" ${on === 'semana' ? 'aria-current="page" ' : ''}href="#/semana">${ic('cal', 24)}Semana</a>
   <a class="tab ${on === 'agenda' ? 'on' : ''}" ${on === 'agenda' ? 'aria-current="page" ' : ''}href="#/agenda">${ic('bell', 24)}Agenda</a>
-  <a class="tab ${on === 'compras' ? 'on' : ''}" ${on === 'compras' ? 'aria-current="page" ' : ''}href="#/compras">${ic('cart', 24)}Compras</a>
+  <a class="tab ${on === 'compras' ? 'on' : ''}" ${on === 'compras' ? 'aria-current="page" ' : ''}href="#/compras"${shopN() ? ` aria-label="Compras, ${shopN()} ${shopN() === 1 ? 'item pendente' : 'itens pendentes'}"` : ''}><span class="tic">${ic('cart', 24)}${shopN() ? `<span class="tbg" aria-hidden="true">${shopN() > 99 ? '+99' : shopN()}</span>` : ''}</span>Compras</a>
   <a class="tab ${on === 'pets' ? 'on' : ''}" ${on === 'pets' ? 'aria-current="page" ' : ''}href="#/pets">${paw(24)}Pets</a></nav>`;
 const shell = (body, tab, foot) => `<main id="scroll"${tab ? '' : ' class="narrow"'}>${body}</main>${foot || ''}${tabs(tab)}`;
 const topbar = (title, back) => `<div class="row" style="padding:28px 20px 0;gap:12px;flex:none"><a class="circ bk" href="${back || '#/'}" data-a="back" data-fb="${back || '#/'}" aria-label="Voltar">${ic('back', 22, 2.8)}</a><h1 class="sm">${esc(title)}</h1></div>`;
