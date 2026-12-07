@@ -1,0 +1,40 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function logado() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+    function eu() {
+      return request.auth.token.email.lower();
+    }
+    // e-mail do administrador (o mesmo de adminEmail no app)
+    function admin() {
+      return logado() && eu() == 'carolpereira.ux@gmail.com';
+    }
+
+    match /families/{fid} {
+      // lê quem é membro da família (e o administrador, para o painel)
+      allow read: if logado() && (eu() in resource.data.members || admin());
+
+      // qualquer pessoa logada pode criar a própria família, sendo a única integrante
+      allow create: if logado()
+        && request.resource.data.owner == eu()
+        && request.resource.data.members == [eu()]
+        && request.resource.data.name is string
+        && request.resource.data.name.size() <= 60;
+
+      // membros gravam os dados (state) e os contadores de uso;
+      // só o administrador da família muda nome e integrantes
+      allow update: if logado() && eu() in resource.data.members && (
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['state', 'updatedAt', 'writes', 'wd'])
+        || (resource.data.owner == eu()
+            && request.resource.data.owner == resource.data.owner
+            && request.resource.data.members.size() <= 20
+            && eu() in request.resource.data.members)
+      );
+
+      allow delete: if logado() && resource.data.owner == eu();
+    }
+  }
+}
