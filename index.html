@@ -503,7 +503,7 @@ const occursOn = (t, ds) => {
 };
 const allOccs = (p) => { const out = []; p.tasks.forEach((t) => timesOf(t).forEach((tm, k) => out.push({ ...t, tid: t.id, id: occId(t, k), time: tm, p: perOf(tm, t.p) }))); return out; };
 const occsOn = (p, ds) => allOccs(p).filter((o) => occursOn(o, ds));
-const evOccs = (p) => { const t0 = TODAY(); return S.events.filter((e) => e.pet === p.id && e.kind === 'med' && isPer(e) && e.date <= t0 && t0 <= e.end).map((e) => ({ id: e.id, tid: e.id, name: e.title, kind: 'med', time: e.time || '', p: perOf(e.time || ''), dose: e.dose, obs: e.obs, isEv: true })); };
+const evOccs = (p) => { const t0 = TODAY(); const out = []; S.events.filter((e) => e.pet === p.id && e.kind === 'med' && isPer(e) && e.date <= t0 && t0 <= e.end).forEach((e) => timesOf(e).forEach((tm, k) => out.push({ id: occId(e, k), tid: e.id, name: e.title, kind: 'med', time: tm, p: perOf(tm), dose: e.dose, obs: e.obs, isEv: true }))); return out; };
 const tToday = (p) => occsOn(p, TODAY()).concat(evOccs(p));
 const stOf = (o) => S.st[o.id + '|' + TODAY()] || '.';
 const timesText = (t) => timesOf(t).map((tm) => tm ? PN[perOf(tm, t.p)] + ' ' + tm : PN[t.p]).join(' · ');
@@ -791,7 +791,7 @@ const RQ = '<span style="position:absolute;left:-9999px"> obrigatório</span>';
 const TYPES = ['Medicamento', 'Ração', 'Passeio', 'Consulta', 'Vacina', 'Outros'];
 const isDated = (f) => f.type === 3 || f.type === 4 || ((f.type === 0 || f.type === 5) && f.rep === 'date');
 const isMonth = (f) => f.type === 5 && !isDated(f) && f.freq === 'month';
-const ftimes = (f) => isDated(f) ? [f.times[0] || ''] : f.times;
+const ftimes = (f) => f.times;
 function validItem(f) {
   const dated = isDated(f);
   if (!f.pets.length) return false;
@@ -836,7 +836,7 @@ function openItem(q, id) {
         const d = o.dose || {};
         return { ...base, id, pets, shN, type: o.kind === 'med' ? 0 : o.kind === 'racao' ? 1 : o.kind === 'passeio' ? 2 : 5, name: o.name, times: timesOf(o).slice(), obs: o.obs || '', days: o.days.slice(), freq: o.freq || 'week', dom: o.dom ? String(o.dom) : '', unit: d.unit || 'comp', whole: d.whole || '1', frac: d.frac || 'n', qty: d.qty || '1', gotas: d.gotas || '', from: o.from || '', to: o.to || '', period: !!(o.from || o.to) };
       }
-      return { ...base, id, pets, shN, type: o.kind === 'med' ? 0 : o.kind === 'con' ? 3 : o.kind === 'vac' ? 4 : 5, rep: 'date', name: o.title, date: o.date, end: o.end || '', period: !!o.end, times: [o.time || ''], clinic: o.clinic || '', loc: o.loc || '', rem: o.rem.slice(), obs: o.obs || '', ...(o.dose || {}), unit: (o.dose && o.dose.unit) || 'comp' };
+      return { ...base, id, pets, shN, type: o.kind === 'med' ? 0 : o.kind === 'con' ? 3 : o.kind === 'vac' ? 4 : 5, rep: 'date', name: o.title, date: o.date, end: o.end || '', period: !!o.end, times: o.times && o.times.length ? o.times.slice() : [o.time || ''], clinic: o.clinic || '', loc: o.loc || '', rem: o.rem.slice(), obs: o.obs || '', ...(o.dose || {}), unit: (o.dose && o.dose.unit) || 'comp' };
     }
   }
   if (q.pet && petById(q.pet)) base.pets = [q.pet];
@@ -867,7 +867,7 @@ function renderItem() {
   }
   if (f.type === 0 || f.type === 5) h += obs;
   h += `<span class="lbl">${ts.length > 1 ? 'Horários' : 'Horário'}${RQ}</span>` + ts.map((tm, i) => `<div class="trow">${timeInput(tm, i)}${tm ? `<span class="pchip">${ic(perOf(tm) === 'N' ? 'moon' : 'sun', 18, 2.2)}${PN[perOf(tm)]}</span>` : ''}${ts.length > 1 ? `<button type="button" class="trem" data-a="rmtime" data-v="${i}" aria-label="Remover horário ${i + 1}">${ic('x', 18, 2.4)}</button>` : ''}${pkOn('time') && PK.i === i ? `<div class="pop opts" role="listbox" id="tpop" aria-label="Horários">${timePop()}</div>` : ''}</div>`).join('');
-  if (!dated && ts.length < 6) h += `<button type="button" class="addt" data-a="addtime">${ic('plus', 18, 2.4)}Adicionar horário</button>`;
+  if (ts.length < 6) h += `<button type="button" class="addt" data-a="addtime">${ic('plus', 18, 2.4)}Adicionar horário</button>`;
   if (ts.some((t) => !t)) h += `<div style="margin-top:10px;font-size:13px;font-weight:700;color:#A6381F">Escolha um horário para continuar</div>`;
   if (!dated) {
     if (f.type === 5) h += `<span class="lbl">Com que frequência?${RQ}</span>${chips([['week', 'Toda semana'], ['month', 'Todo mês']], f.freq, 'freq')}`;
@@ -905,7 +905,7 @@ function saveItem() {
     const id = prev ? prev.id : (i === 0 && reuse ? reuse : nid());
     if (!firstId) firstId = id;
     if (dated) {
-      const e = { id, pet: pid, kind: f.type === 0 ? 'med' : f.type === 3 ? 'con' : f.type === 4 ? 'vac' : 'out', title, date: f.date, end: f.period && f.end > f.date ? f.end : undefined, time: ts[0], clinic: f.type === 3 || f.type === 4 ? f.clinic : '', loc: f.type === 3 ? f.loc : '', rem: f.rem.slice(), obs, dose: f.type === 0 ? { unit: f.unit, whole: f.whole, frac: f.frac, qty: f.qty, gotas: f.gotas } : undefined };
+      const e = { id, pet: pid, kind: f.type === 0 ? 'med' : f.type === 3 ? 'con' : f.type === 4 ? 'vac' : 'out', title, date: f.date, end: f.period && f.end > f.date ? f.end : undefined, time: ts[0], times: ts.slice(), clinic: f.type === 3 || f.type === 4 ? f.clinic : '', loc: f.type === 3 ? f.loc : '', rem: f.rem.slice(), obs, dose: f.type === 0 ? { unit: f.unit, whole: f.whole, frac: f.frac, qty: f.qty, gotas: f.gotas } : undefined };
       if (e.end === undefined) delete e.end;
       if (prev && prev.inv) e.inv = prev.inv;
       if (sh) e.sh = sh;
@@ -965,7 +965,7 @@ function renderDetail(id) {
   if (it.ev) {
     if (o.end && o.end > o.date) rows += drow('Período', esc(rangeText(o.date, o.end)) + ` <span style="font-size:13px;font-weight:800;color:#5B2A6E">· ${daysText(o.date, o.end)}</span>`);
     else rows += drow('Data', esc(longDate(o.date)) + ` <span style="font-size:13px;font-weight:800;color:#5B2A6E">· ${relText(o.date)}</span>`);
-    if (o.time) rows += drow('Horário', esc(o.time) + ' · ' + PN[perOf(o.time)]);
+    { const et = timesOf(o).filter(Boolean); if (et.length) rows += drow(et.length > 1 ? 'Horários' : 'Horário', et.map((x) => esc(x) + ' · ' + PN[perOf(x)]).join('<br>')); }
   }
   if (dose) rows += drow('Dose', esc(dose));
   if (!it.ev) {
