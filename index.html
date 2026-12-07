@@ -503,7 +503,8 @@ const occursOn = (t, ds) => {
 };
 const allOccs = (p) => { const out = []; p.tasks.forEach((t) => timesOf(t).forEach((tm, k) => out.push({ ...t, tid: t.id, id: occId(t, k), time: tm, p: perOf(tm, t.p) }))); return out; };
 const occsOn = (p, ds) => allOccs(p).filter((o) => occursOn(o, ds));
-const tToday = (p) => occsOn(p, TODAY());
+const evOccs = (p) => { const t0 = TODAY(); return S.events.filter((e) => e.pet === p.id && e.kind === 'med' && isPer(e) && e.date <= t0 && t0 <= e.end).map((e) => ({ id: e.id, tid: e.id, name: e.title, kind: 'med', time: e.time || '', p: perOf(e.time || ''), dose: e.dose, obs: e.obs, isEv: true })); };
+const tToday = (p) => occsOn(p, TODAY()).concat(evOccs(p));
 const stOf = (o) => S.st[o.id + '|' + TODAY()] || '.';
 const timesText = (t) => timesOf(t).map((tm) => tm ? PN[perOf(tm, t.p)] + ' ' + tm : PN[t.p]).join(' · ');
 function missedYesterday() {
@@ -541,7 +542,7 @@ const isPer = (e) => !!(e.end && e.end > e.date);
 const evK = (e, d) => (isPer(e) ? e.id + '@' + (d || TODAY()) : e.id);
 const evIsDone = (e, d) => !!S.evDone[evK(e, d)];
 function reminders() {
-  return S.events.filter((e) => { const d = diff(e.date); return isPer(e) ? (d === 0 || diff(e.end) === 0 || (e.kind === 'med' && d < 0 && diff(e.end) > 0)) : [0, 1, 3, 7].some((n, i) => d === n && e.rem && e.rem[i]); }).sort((a, b) => a.date.localeCompare(b.date) || (a.time || '99').localeCompare(b.time || '99')).slice(0, 3);
+  return S.events.filter((e) => { const d = diff(e.date); return isPer(e) ? (d === 0 || diff(e.end) === 0) : [0, 1, 3, 7].some((n, i) => d === n && e.rem && e.rem[i]); }).sort((a, b) => a.date.localeCompare(b.date) || (a.time || '99').localeCompare(b.time || '99')).slice(0, 3);
 }
 function evVisual(e) { return e.kind === 'out' ? ['#EFE6F3', '#5B2A6E', 'list'] : e.kind === 'vac' ? ['#FCE9E4', '#A6381F', 'vac'] : e.kind === 'con' ? ['#EFE6F3', '#5B2A6E', 'con'] : ['#EFE6F3', '#5B2A6E', 'med']; }
 function renderHoje() {
@@ -586,7 +587,7 @@ function renderHoje() {
     const d = diff(e.date), act = d < 0, v = evVisual(e), pet = petById(e.pet), dn = evIsDone(e), today = d <= 0;
     return `<div class="row" style="gap:6px;min-height:60px"><a href="#/agenda" class="row" style="flex:1;min-width:0;gap:10px;min-height:60px" aria-label="${esc(e.title)}, ${esc(pet ? pet.name : '')}. Abrir na agenda."><div style="width:40px;height:40px;border-radius:12px;flex:none;display:flex;align-items:center;justify-content:center;background:${v[0]};color:${v[1]}">${ic(v[2], 22)}</div>
     <div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:800;line-height:1.2">${esc(e.title)}</div><div style="font-size:13px;font-weight:600;color:#6B5A73">${esc(pet ? pet.name : '')}${e.time ? ' · ' + esc(e.time) : ''}</div></div>
-    <div class="badge ${today && !dn ? 'hot' : ''}">${today ? (dn ? 'Feito' : isPer(e) ? (d === 0 ? 'Primeiro dia' : diff(e.end) === 0 ? 'Último dia' : 'Hoje') : 'Hoje') : d === 1 ? 'Amanhã' : 'Em ' + d + ' dias'}</div></a>
+    <div class="badge ${today && !dn ? 'hot' : ''}">${today ? (dn ? 'Feito' : isPer(e) ? (act ? 'Último dia' : 'Primeiro dia') : 'Hoje') : d === 1 ? 'Amanhã' : 'Em ' + d + ' dias'}</div></a>
     ${today ? chkBtn(dn ? 'd' : '.', `data-a="evtap" data-e="${e.id}"`, e.title + ': ' + (dn ? 'feito' : 'pendente') + '. Toque para alternar.', FX['ev' + e.id]) : ''}</div>`;
   }).join('') + '</div>' : '';
   const all = pending === 0 && rem.every((e) => diff(e.date) > 0 || evIsDone(e));
@@ -874,7 +875,6 @@ function renderItem() {
     else h += `<span class="lbl">Dias da semana${RQ}</span><div class="days">${DABR.map((d, i) => `<button type="button" class="day ${f.days[i] ? 'on' : ''}" aria-pressed="${f.days[i]}" data-a="fday" data-v="${i}">${d}</button>`).join('')}</div>
     <div style="margin-top:8px;font-size:13px;font-weight:600;color:#6B5A73">${(() => { const n = f.days.filter(Boolean).length; return n === 7 ? 'Todos os dias' : n === 0 ? 'Escolha ao menos um dia' : n + (n === 1 ? ' dia por semana' : ' dias por semana'); })()}</div>`;
   }
-  if (!dated) h += swRow(f.period, 'Definir período', 'Os lembretes aparecem só nesses dias. Sem período, eles se repetem sem data final.') + (f.period ? perField(f) : '');
   if (f.type === 3 || f.type === 4) {
     h += `<label class="lbl" for="clinica">Clínica ou veterinário <small>(opcional)</small></label><input id="clinica" class="inp" type="text" data-f="clinic" value="${esc(f.clinic)}" placeholder="Digite aqui">`;
     if (f.type === 3) h += `<label class="lbl" for="local">Localização <small>(opcional)</small></label><input id="local" class="inp" type="text" data-f="loc" value="${esc(f.loc)}" placeholder="Endereço ou link do mapa">`;
@@ -914,7 +914,6 @@ function saveItem() {
       const month = isMonth(f);
       const t = { id, name: title, kind: ['med', 'racao', 'passeio', '', '', 'outros'][f.type], p: perOf(ts[0]), time: ts[0], times: ts.slice(), dose: f.type === 0 ? fDose() : null, obs, days: month ? [true, true, true, true, true, true, true] : f.days.slice() };
       if (month) { t.freq = 'month'; t.dom = +f.dom; }
-      if (f.period && f.from) { t.from = f.from; if (f.to) t.to = f.to; }
       if (prev && prev.inv) t.inv = prev.inv;
       const cc = prev ? prev.c : TODAY();
       if (cc) t.c = cc;
