@@ -1,6 +1,6 @@
 // Cuidados dos pets: abre sem internet.
 // Os dados ficam no cache local do Firestore; aqui guardamos a página e os arquivos do Firebase e das fontes.
-const V = 'pethos-v11';
+const V = 'pethos-v12';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 const EXT = ['www.gstatic.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 self.addEventListener('install', (e) => {
