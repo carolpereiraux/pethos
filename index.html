@@ -274,6 +274,7 @@ const P = {
   down: '<path d="M6 9.5l6 6 6-6"/>',
   check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
   x: '<path d="M6 6l12 12M18 6L6 18"/>',
+  trash: '<path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12M10.5 11v5M13.5 11v5"/>',
   cam: '<path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.3"/>',
   circ: '<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>',
   list: '<rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><path d="M8 9h8M8 12.5h3"/><path d="M12.5 16.2l1.8 1.8 3.2-3.6"/>',
@@ -1217,14 +1218,14 @@ function shPets(it) {
 }
 function shItem(it) {
   const done = !!it.done;
-  const box = done ? `<div class="shd">${ic('check', 18, 3, '#2F7D4F')}</div>` : chkBtn('.', `data-a="shbuy" data-id="${it.id}"`, 'Marcar ' + it.name + ' como comprado');
+  const box = done ? `<button type="button" class="shd" style="border:0;padding:0" data-a="shback" data-id="${it.id}" aria-label="Voltar ${esc(it.name)} para a lista">${ic('check', 18, 3, '#2F7D4F')}</button>` : chkBtn('.', `data-a="shbuy" data-id="${it.id}"`, 'Marcar ' + it.name + ' como comprado');
   const meta = done
     ? `<div style="margin-top:6px;font-size:12px;font-weight:600;color:#6B5A73">Adicionou <b style="font-weight:800;color:#4A3454">${esc(nameOf(it.by))}</b> · ${whenT(it.at)}</div><div style="margin-top:1px;font-size:12px;font-weight:600;color:#6B5A73">Comprou <b style="font-weight:800;color:#2F7D4F">${esc(nameOf(it.by2))}</b> · ${whenT(it.at2, true)}</div>`
     : `<div style="margin-top:6px;font-size:12px;font-weight:600;color:#6B5A73">Adicionado por ${esc(nameOf(it.by))} · ${whenT(it.at)}</div>`;
-  return `<div class="card" style="display:flex;align-items:flex-start;gap:12px;padding:14px 16px 14px 12px;border-radius:22px;margin-top:10px">${box}<div style="flex:1;min-width:0"><div style="font-size:17px;line-height:1.2;font-weight:800;overflow-wrap:anywhere">${esc(it.name)}</div><div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap"><span class="shc">${esc(it.cat)}</span>${shPets(it)}</div>${meta}</div></div>`;
+  return `<div class="card" style="display:flex;align-items:flex-start;gap:12px;padding:14px 16px 14px 12px;border-radius:22px;margin-top:10px">${box}<div style="flex:1;min-width:0"><div style="font-size:17px;line-height:1.2;font-weight:800;overflow-wrap:anywhere">${esc(it.name)}</div><div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap"><span class="shc">${esc(it.cat)}</span>${shPets(it)}</div>${meta}</div><button type="button" class="circ" style="width:40px;height:40px;background:transparent;color:#A6381F;flex:none" data-a="shdel" data-id="${it.id}" aria-label="Apagar ${esc(it.name)}">${ic('trash', 20, 2.2)}</button></div>`;
 }
 function renderCompras() {
-  const all = Object.values(S.shop).filter((x) => !x.done).sort((a, b) => b.at - a.at);
+  const all = Object.values(S.shop).filter((x) => !x.del && !x.done).sort((a, b) => b.at - a.at);
   const list = all.filter((x) => SH.f === 'Tudo' || x.cat === SH.f);
   const sub = all.length ? all.length + (all.length === 1 ? ' item para comprar' : ' itens para comprar') : 'Tudo comprado por aqui';
   const empty = !all.length
@@ -1233,7 +1234,7 @@ function renderCompras() {
   return shell(`<div class="pad row" style="align-items:flex-end;gap:12px"><div style="flex:1;min-width:0"><div class="sub">${sub}</div><h1>Lista de compras</h1></div><a class="circ" style="width:48px;height:48px" href="#/compras/historico" aria-label="Histórico de compras">${ic('hist', 22, 2.4)}</a></div>${all.length ? shFilters(SH.f, 'shfilt') : ''}<div style="padding:4px 20px 24px">${list.map(shItem).join('')}${empty}</div>`, 'compras', `<div class="foot"><a class="btn" href="#/compras/novo" style="gap:8px">${ic('plus', 20, 2.8)}Adicionar item</a></div>`);
 }
 function renderHistorico() {
-  const all = Object.values(S.shop).filter((x) => x.done).sort((a, b) => (b.at2 || 0) - (a.at2 || 0));
+  const all = Object.values(S.shop).filter((x) => !x.del && x.done).sort((a, b) => (b.at2 || 0) - (a.at2 || 0));
   const list = all.filter((x) => SH.h === 'Tudo' || x.cat === SH.h);
   let out = '', last = '';
   list.forEach((it) => {
@@ -1449,7 +1450,17 @@ app.addEventListener('click', (ev) => {
   else if (a === 'shbuy') {
     const it = S.shop[el.dataset.id]; if (!it) return;
     it.done = true; it.by2 = myMail(); it.at2 = Date.now(); save(); route();
-    toast('Comprado e enviado ao histórico', 'ok', { label: 'Desfazer', fn: () => { it.done = false; delete it.by2; delete it.at2; save(); route(); } });
+    const id = it.id;
+    toast('Comprado e enviado ao histórico', 'ok', { label: 'Desfazer', fn: () => { const x = S.shop[id]; if (!x) return; x.done = false; x.by2 = null; x.at2 = null; save(); route(); } });
+  }
+  else if (a === 'shback') {
+    const it = S.shop[el.dataset.id]; if (!it) return;
+    it.done = false; it.by2 = null; it.at2 = null; save(); route(); toast('Voltou para a lista', 'ok');
+  }
+  else if (a === 'shdel') {
+    const it = S.shop[el.dataset.id]; if (!it) return;
+    const id = it.id; it.del = true; save(); route();
+    toast('Item apagado', 'ok', { label: 'Desfazer', fn: () => { const x = S.shop[id]; if (!x) return; x.del = false; save(); route(); } });
   }
   else if (a === 'addtime') { if (F.times.length < 6) F.times.push(''); route(); }
   else if (a === 'rmtime') { F.times.splice(+el.dataset.v, 1); if (!F.times.length) F.times = ['']; route(); }
