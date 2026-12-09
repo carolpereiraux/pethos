@@ -1163,7 +1163,8 @@ function renderAuth() {
   if (ph === 'out') return `<main id="scroll" class="auth" style="display:flex;flex-direction:column;justify-content:center;padding:32px 24px;text-align:center"><div class="atxt"><img class="alogo" src="${LOGO}" alt="Pethos"><div class="sub" style="margin-top:8px">Praticidade na rotina de quem cuida.</div><button class="btn" style="margin-top:28px;height:52px" data-a="login" ${AUTH.busy ? 'disabled' : ''}>Entrar com Google</button>${err}</div></main>`;
   if (ph === 'out_old') return wrap(`<h1 style="margin-top:20px;font-size:30px">Cuidados dos pets</h1><div class="sub" style="margin-top:8px">Entre para ver os cuidados da sua família.</div><button class="btn" style="margin-top:28px;height:52px" data-a="login" ${AUTH.busy ? 'disabled' : ''}>Entrar com Google</button>`);
   const wrap2 = (inner) => `<div id="scroll" style="display:flex;flex-direction:column;justify-content:center;padding:32px 24px;text-align:center">${inner}${err}</div>`;
-  return wrap2(`<h1 class="sm" style="font-size:24px">Você ainda não faz parte de nenhuma família</h1><div class="sub" style="margin-top:8px">Peça para alguém da família adicionar o e-mail <b>${esc(AUTH.user ? AUTH.user.email : '')}</b> ou crie a sua.</div><input class="inp" id="famname" aria-label="Nome da família" placeholder="Nome da família" value="Minha família" maxlength="40" style="margin-top:24px;text-align:center"><button class="btn" style="margin-top:12px;height:52px" data-a="mkfam">Criar minha família</button><button class="btn ghost" style="color:#5B2A6E;border-color:#8B6F9B" data-a="logout">Sair</button>`);
+  const fd = AUTH.fd || '';
+  return `<main id="scroll" style="padding:56px 24px 24px"><h1 class="sm" style="font-size:28px;line-height:1.15">Vamos criar a sua família</h1><div class="sub" style="margin-top:8px;font-size:15px;color:#4A3454">Você ainda não faz parte de nenhuma família no Pethos.</div><label class="lbl" for="famname" style="margin-top:28px">Nome da família</label><input class="inp" id="famname" data-f="newfam" placeholder="Ex.: Família Silva" value="${esc(fd)}" maxlength="40" autocomplete="off"><div class="sub" style="margin-top:8px;font-size:13px">É o nome que todos da família vão ver no app. Você pode mudar depois.</div><button class="btn" style="margin-top:16px" data-a="mkfam" ${fd.trim() ? '' : 'disabled'}>Criar família</button><div style="margin-top:28px;display:flex;align-items:center;gap:12px;color:#6B5A73;font-size:13px;font-weight:800"><div style="flex:1;height:1px;background:#EFE6F3"></div>ou<div style="flex:1;height:1px;background:#EFE6F3"></div></div><div style="margin-top:20px;background:#F5EEF8;border-radius:20px;padding:16px"><div style="font-size:16px;font-weight:800;color:#5B2A6E">Alguém da sua família já usa o Pethos?</div><div style="margin-top:6px;font-size:14px;font-weight:600;color:#4A3454;line-height:1.4">Peça para essa pessoa adicionar o seu e-mail <b style="overflow-wrap:anywhere">${esc(AUTH.user ? AUTH.user.email : '')}</b> em Família e conta. Depois é só entrar de novo e você já vai ver os pets de vocês.</div></div>${err}<button class="btn ghost" style="margin-top:24px;color:#5B2A6E;border-color:#8B6F9B" data-a="logout">Sair</button></main>`;
 }
 function renderFamilia() {
   const f = AUTH.fams.find((x) => x.id === AUTH.fid);
@@ -1401,7 +1402,7 @@ app.addEventListener('click', (ev) => {
   else if (a === 'login') { AUTH.err = ''; AUTH.busy = true; route(); CL.signIn().catch((e) => { AUTH.busy = false; AUTH.err = e && e.code === 'auth/popup-closed-by-user' ? '' : 'Não foi possível entrar. Tente de novo.'; route(); }); }
   else if (a === 'logout') { CL.signOut(); location.hash = '#/'; }
   else if (a === 'mkfam') {
-    const n = ((document.getElementById('famname') || {}).value || '').trim().slice(0, 40) || 'Minha família';
+    const n = ((document.getElementById('famname') || {}).value || '').trim().slice(0, 40); if (!n) return;
     CL.create(n, AUTH.user.email.toLowerCase()).then((id) => { AUTH.fid = id; save(); if (AUTH.fams.some((x) => x.id === id)) applyFams(AUTH.fams); }).catch(() => toast('Não consegui criar a família.', 'err'));
   }
   else if (a === 'addmem') {
@@ -1497,6 +1498,7 @@ app.addEventListener('click', (ev) => {
 });
 app.addEventListener('input', (ev) => {
   const k = ev.target.dataset.f; if (!k || ev.target.type === 'file') return;
+  if (k === 'newfam') { AUTH.fd = ev.target.value; const mb = document.querySelector('[data-a="mkfam"]'); if (mb) mb.disabled = !ev.target.value.trim(); return; }
   if (k === 'famname') { FEDIT = ev.target.value; return; }
   if (k === 'shname' && SF) { SF.name = ev.target.value; const sb = document.querySelector('[data-a="shsave"]'); if (sb) sb.disabled = !shValid(); return; }
   if (F && location.hash.indexOf('#/item') === 0) {
