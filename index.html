@@ -1126,12 +1126,13 @@ function renderPets() {
 function renderPetView(pet) {
   const i = S.pets.indexOf(pet);
   const meds = pet.tasks.slice().sort((a, b) => tkey(a).localeCompare(tkey(b)));
-  const evs = S.events.filter((e) => e.pet === pet.id).sort((a, b) => a.date.localeCompare(b.date));
+  const evs = S.events.filter((e) => e.pet === pet.id && e.kind !== 'med').sort((a, b) => a.date.localeCompare(b.date));
+  const pm = S.events.filter((e) => e.pet === pet.id && e.kind === 'med').sort((a, b) => a.date.localeCompare(b.date));
   const list = (arr, fn, empty) => arr.length ? arr.map(fn).join('') : `<div class="sub" style="padding:8px 0">${empty}</div>`;
   const age = ageText(pet);
   const head = `<div class="row" style="margin:24px 20px 0;gap:14px">${avatar(pet, i, 72)}<div style="flex:1;min-width:0"><div style="font-size:24px;line-height:1.15;font-weight:800;overflow-wrap:anywhere">${esc(pet.name)}</div>${age ? `<div class="sub" style="margin-top:2px;color:#4A3454;font-weight:700">${esc(age)}</div>` : ''}</div><a class="circ" href="#/pet/${pet.id}/edit" aria-label="Editar ${esc(pet.name)}">${ic('edit', 20, 2.4)}</a></div>`;
   const body = topbar('Pet', '#/pets') + head + `<div style="padding:0 20px 24px;display:flex;flex-direction:column">
-  <div class="sec">Rotina de ${esc(pet.name)}</div>${list(meds, (t) => `<a class="item" href="#/item/${t.id}"><div class="tname"><b>${esc(t.name)}</b><span>${esc([doseText(t.dose), (t.freq === 'month' ? 'Todo dia ' + t.dom + ' · ' : '') + timesText(t), t.obs].filter(Boolean).join(' · '))}</span></div></a>`, 'Nada na rotina ainda.')}
+  <div class="sec">Rotina de ${esc(pet.name)}</div>${list(meds, (t) => `<a class="item" href="#/item/${t.id}"><div class="tname"><b>${esc(t.name)}</b><span>${esc([doseText(t.dose), (t.freq === 'month' ? 'Todo dia ' + t.dom + ' · ' : '') + timesText(t), t.obs].filter(Boolean).join(' · '))}</span></div></a>`, 'Nada na rotina ainda.').replace(/^<div class="sub"[^>]*>Nada na rotina ainda\.<\/div>$/, pm.length ? '' : '$&')}${pm.map((e) => `<a class="item" href="#/item/${e.id}"><div class="tname"><b>${esc(e.title)}</b><span>${esc([doseText(e.dose), (e.end && e.end > e.date ? rangeText(e.date, e.end) : fmtDate(e.date)), timesOf(e).filter(Boolean).join(', '), e.obs].filter(Boolean).join(' · '))}</span></div></a>`).join('')}
   <a class="dash" style="margin:8px 0 0" href="#/item/new?pet=${pet.id}">${ic('plus', 18, 2.8)}Adicionar item à rotina</a>
   <div class="sec">Compromissos de ${esc(pet.name)}</div>${list(evs, (e) => `<a class="item" href="#/item/${e.id}"><div class="tname"><b>${esc(e.title)}</b><span>${KIND[e.kind]} · ${e.end && e.end > e.date ? rangeText(e.date, e.end) : fmtDate(e.date)}${e.time ? ' · ' + esc(e.time) : ''}</span></div></a>`, 'Nenhum compromisso.')}
   <a class="dash" style="margin:8px 0 0" href="#/item/new?pet=${pet.id}&type=3">${ic('plus', 18, 2.8)}Adicionar compromisso</a></div>`;
