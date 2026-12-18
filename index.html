@@ -1142,8 +1142,10 @@ function renderPetView(pet) {
   const allT = pet.tasks.slice().sort((a, b) => tkey(a).localeCompare(tkey(b)));
   const meds = allT.filter((t) => !isEnded(t));
   const ended = allT.filter(isEnded).sort((a, b) => b.to.localeCompare(a.to));
-  const evs = S.events.filter((e) => e.pet === pet.id && !(e.kind === 'med' && isPer(e))).sort((a, b) => a.date.localeCompare(b.date));
-  const pm = S.events.filter((e) => e.pet === pet.id && e.kind === 'med' && isPer(e)).sort((a, b) => a.date.localeCompare(b.date));
+  const gone = (e) => (e.end || e.date) < TODAY();
+  const evs = S.events.filter((e) => e.pet === pet.id && !(e.kind === 'med' && isPer(e)) && !gone(e)).sort((a, b) => a.date.localeCompare(b.date));
+  const pm = S.events.filter((e) => e.pet === pet.id && e.kind === 'med' && isPer(e) && !gone(e)).sort((a, b) => a.date.localeCompare(b.date));
+  const hist = S.events.filter((e) => e.pet === pet.id && gone(e)).sort((a, b) => (b.end || b.date).localeCompare(a.end || a.date));
   const list = (arr, fn, empty) => arr.length ? arr.map(fn).join('') : `<div class="sub" style="padding:8px 0">${empty}</div>`;
   const age = ageText(pet);
   const head = `<div class="row" style="margin:24px 20px 0;gap:14px">${avatar(pet, i, 72)}<div style="flex:1;min-width:0"><div style="font-size:24px;line-height:1.15;font-weight:800;overflow-wrap:anywhere">${esc(pet.name)}</div>${age ? `<div class="sub" style="margin-top:2px;color:#4A3454;font-weight:700">${esc(age)}</div>` : ''}</div><a class="circ" href="#/pet/${pet.id}/edit" aria-label="Editar ${esc(pet.name)}">${ic('edit', 20, 2.4)}</a></div>`;
@@ -1152,7 +1154,8 @@ function renderPetView(pet) {
   <a class="dash" style="margin:8px 0 0" href="#/item/new?pet=${pet.id}">${ic('plus', 18, 2.8)}Adicionar item à rotina</a>
   ${ended.length ? `<div class="sec">Encerrados</div>${ended.map((t) => `<a class="item" href="#/item/${t.id}"><div class="tname"><b style="color:#6B5A73">${esc(t.name)}</b><span>${esc(['Encerrado em ' + dm(t.to, true), doseText(t.dose), timesText(t)].filter(Boolean).join(' · '))}</span></div></a>`).join('')}` : ''}
   <div class="sec">Compromissos de ${esc(pet.name)}</div>${list(evs, (e) => `<a class="item" href="#/item/${e.id}"><div class="tname"><b>${esc(e.title)}</b><span>${KIND[e.kind]} · ${e.end && e.end > e.date ? rangeText(e.date, e.end) : fmtDate(e.date)}${e.time ? ' · ' + esc(e.time) : ''}</span></div></a>`, 'Nenhum compromisso.')}
-  <a class="dash" style="margin:8px 0 0" href="#/item/new?pet=${pet.id}&type=3">${ic('plus', 18, 2.8)}Adicionar compromisso</a></div>`;
+  <a class="dash" style="margin:8px 0 0" href="#/item/new?pet=${pet.id}&type=3">${ic('plus', 18, 2.8)}Adicionar compromisso</a>
+  ${hist.length ? `<div class="sec">Histórico de ${esc(pet.name)}</div>${hist.map((e) => { const done = evIsDone(e, e.end || e.date); return `<a class="item" href="#/item/${e.id}"><div class="tname"><b style="color:#6B5A73">${esc(e.title)}</b><span>${esc([KIND[e.kind], e.end && e.end > e.date ? rangeText(e.date, e.end) : fmtDate(e.date) + ' de ' + parse(e.date).getFullYear(), e.time || '', done ? 'Feito' : 'Sem registro'].filter(Boolean).join(' · '))}</span></div></a>`; }).join('')}` : ''}</div>`;
   return shell(body, '');
 }
 
