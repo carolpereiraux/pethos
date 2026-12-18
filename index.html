@@ -739,7 +739,7 @@ function calPop() {
 }
 function openPK(id) {
   if (id === 'cat' || id === 'fam' || id === 'shcat') { PK = { id, k: 'opts', focus: '[data-sel]' }; return; }
-  const per = id === 'period', cur = per ? perStart(F) : id === 'nasc' ? PF.nasc : F.date, b = parse(cur || TODAY());
+  const per = id === 'period', cur = per ? perStart(F) : id === 'nasc' ? PF.nasc : id === 'stop' ? STOP.d : F.date, b = parse(cur || TODAY());
   PK = { id, k: 'cal', range: per, view: 'day', y: b.getFullYear(), m: b.getMonth(), ys: b.getFullYear(), a: cur || '', b: per ? perEnd(F) || '' : '', max: id === 'nasc' ? TODAY() : '', focus: '[data-sel],.cd.t' };
 }
 function closePK() {
@@ -886,7 +886,7 @@ function renderItem() {
     if (f.type === 3) h += `<label class="lbl" for="local">Localização <small>(opcional)</small></label><input id="local" class="inp" type="text" data-f="loc" value="${esc(f.loc)}" placeholder="Endereço ou link do mapa">`;
   }
   if (dated && !f.period) h += `<span class="lbl">Lembrar</span><div class="chips">${['No dia', '1 dia antes', '3 dias antes', '1 semana antes'].map((n, i) => `<button type="button" class="chip ${f.rem[i] ? 'on' : ''}" aria-pressed="${f.rem[i]}" data-a="frem" data-v="${i}">${n}</button>`).join('')}</div><div style="margin-top:8px;font-size:14px;font-weight:600;color:#6B5A73">O lembrete aparece na tela Hoje nesses dias.</div>`;
-  const foot = `<div class="foot"><button class="btn" data-a="saveitem" ${ok ? '' : 'disabled'}>${edit ? 'Salvar alterações' : 'Salvar'}</button>${edit ? '<button class="btn ghost" data-a="delitem">Remover</button>' : ''}</div>`;
+  const foot = `<div class="foot"><button class="btn" data-a="saveitem" ${ok ? '' : 'disabled'}>${edit ? 'Salvar alterações' : 'Salvar'}</button>${edit && !dated ? `<a class="btn out" style="margin-top:10px" href="#/item/${esc(f.id)}/parou">Parou de usar</a>` : ''}${edit ? '<button class="btn ghost" data-a="delitem">Remover</button>' : ''}</div>`;
   return shell(topbar(edit ? 'Editar item' : 'Novo item') + `<div style="padding:4px 20px 16px;display:flex;flex-direction:column">${h}</div>`, '', foot);
 }
 const fDose = () => F.unit === 'comp' ? D('comp', F.whole, F.frac) : F.unit === 'gotas' ? D('gotas', F.gotas) : D('flac', F.qty);
@@ -933,6 +933,18 @@ function saveItem() {
 
 /* ---------- detalhes, convite e Google Agenda ---------- */
 let INV = null;
+let STOP = null;
+const isEnded = (o) => !!(o.to && o.to < TODAY());
+function renderStop(id) {
+  const it = itemOf(id), o = it.o, n = it.ms.length;
+  const shared = n > 1 ? `<div class="card" style="margin:16px 20px 0;padding:12px 14px;font-size:14px;font-weight:700;color:#4A3454;line-height:1.35">Item compartilhado com ${n} pets (${esc(itPets(it))}) — vale para todos.</div>` : '';
+  const body = topbar('Parou de usar') + `<div style="margin:24px 20px 0">${sumCard(it)}</div>${shared}
+  <div style="padding:8px 20px 24px;display:flex;flex-direction:column">
+    <label class="lbl" for="ultimo">Último dia de uso</label><div class="fld">${dateBtn('stop', 'ultimo', fieldDate(STOP.d))}${pkOn('stop') ? calPop() : ''}</div>
+    <div style="margin-top:8px;font-size:14px;font-weight:600;color:#6B5A73;line-height:1.35">Depois desse dia o item some da tela Hoje e da Semana. O histórico até lá fica guardado, e o item aparece em "Encerrados" no perfil do pet. Se não vai mais dar hoje, escolha ontem.</div>
+  </div>`;
+  return shell(body, '', `<div class="foot" style="border-top:1px solid #EFE6F3"><button class="btn" data-a="stopsave">Confirmar</button><a class="btn txt" href="#/item/${esc(id)}" data-a="back" data-fb="#/item/${esc(id)}">Cancelar</a></div>`);
+}
 const REMN = ['No dia', '1 dia antes', '3 dias antes', '1 semana antes'];
 const TKIND = { med: 'Medicamento', racao: 'Ração', passeio: 'Passeio', outros: 'Outros' };
 const GCODES = ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'];
@@ -987,7 +999,7 @@ function renderDetail(id) {
   if (o.inv) rows += drow('Google Agenda', `<span style="display:flex;align-items:center;gap:8px">${ic('check', 18, 3, '#5B2A6E')}${o.inv.n === 0 ? 'Adicionado só na sua agenda' : o.inv.n === 1 ? 'Convite enviado para 1 pessoa' : 'Convite enviado para ' + o.inv.n + ' pessoas'}</span>`);
   if (it.ev) { const r = isPer(o) ? ['Primeiro dia', 'Último dia'] : REMN.filter((n, i) => o.rem[i]); if (r.length) rows += drow('Lembretes', r.map(tg).join('')); }
   const head = `<div class="row" style="margin:24px 20px 0;gap:12px">${tile(it, 56, 18)}<div style="flex:1;min-width:0"><div style="font-size:22px;line-height:1.15;font-weight:800;overflow-wrap:anywhere">${esc(t)}</div><div class="sub" style="margin-top:2px;color:#4A3454;font-weight:700">${esc(itKind(it) + ' · ' + itPets(it))}</div></div><a class="circ" href="#/item/${esc(id)}/edit" aria-label="Editar ${esc(t)}">${ic('edit', 20, 2.4)}</a></div>`;
-  return shell(topbar('Detalhes') + head + `<div class="card dl" style="margin:24px 20px 0;padding:6px 16px">${rows}</div>`, '', `<div class="foot" style="border-top:1px solid #EFE6F3"><a class="btn${o.inv ? ' out' : ''}" href="#/item/${esc(id)}/agenda">${o.inv ? 'Enviar novo convite no Google Agenda' : 'Adicionar no Google Agenda'}</a></div>`);
+  return shell(topbar('Detalhes') + head + `<div class="card dl" style="margin:24px 20px 0;padding:6px 16px">${rows}</div>` + (!it.ev ? (isEnded(o) ? `<div class="sub" style="margin:16px 20px 0;font-weight:700;color:#A6381F">Encerrado em ${esc(dm(o.to, true))}. Não aparece mais em Hoje e Semana.</div>` : `<a class="btn out" style="margin:16px 20px 0;width:auto" href="#/item/${esc(id)}/parou">Parou de usar</a>`) : ''), '', `<div class="foot" style="border-top:1px solid #EFE6F3"><a class="btn${o.inv ? ' out' : ''}" href="#/item/${esc(id)}/agenda">${o.inv ? 'Enviar novo convite no Google Agenda' : 'Adicionar no Google Agenda'}</a></div>`);
 }
 const firstName = (n) => String(n || '').trim().split(/\s+/)[0] || '';
 const myMail = () => (AUTH.user && AUTH.user.email ? AUTH.user.email.toLowerCase() : '');
@@ -1127,7 +1139,9 @@ function renderPets() {
 /* ---------- tela do pet (leitura) ---------- */
 function renderPetView(pet) {
   const i = S.pets.indexOf(pet);
-  const meds = pet.tasks.slice().sort((a, b) => tkey(a).localeCompare(tkey(b)));
+  const allT = pet.tasks.slice().sort((a, b) => tkey(a).localeCompare(tkey(b)));
+  const meds = allT.filter((t) => !isEnded(t));
+  const ended = allT.filter(isEnded).sort((a, b) => b.to.localeCompare(a.to));
   const evs = S.events.filter((e) => e.pet === pet.id && !(e.kind === 'med' && isPer(e))).sort((a, b) => a.date.localeCompare(b.date));
   const pm = S.events.filter((e) => e.pet === pet.id && e.kind === 'med' && isPer(e)).sort((a, b) => a.date.localeCompare(b.date));
   const list = (arr, fn, empty) => arr.length ? arr.map(fn).join('') : `<div class="sub" style="padding:8px 0">${empty}</div>`;
@@ -1136,6 +1150,7 @@ function renderPetView(pet) {
   const body = topbar('Pet', '#/pets') + head + `<div style="padding:0 20px 24px;display:flex;flex-direction:column">
   <div class="sec">Rotina de ${esc(pet.name)}</div>${list(meds, (t) => `<a class="item" href="#/item/${t.id}"><div class="tname"><b>${esc(t.name)}</b><span>${esc([doseText(t.dose), (t.freq === 'month' ? 'Todo dia ' + t.dom + ' · ' : '') + timesText(t), t.obs].filter(Boolean).join(' · '))}</span></div></a>`, 'Nada na rotina ainda.').replace(/^<div class="sub"[^>]*>Nada na rotina ainda\.<\/div>$/, pm.length ? '' : '$&')}${pm.map((e) => `<a class="item" href="#/item/${e.id}"><div class="tname"><b style="display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px"><em style="font-style:normal">${esc(e.title)}</em><em class="tg" style="font-style:normal;margin:0;font-size:13px;padding:2px 10px;line-height:1.4">Pontual</em></b><span>${esc([doseText(e.dose), (e.end && e.end > e.date ? rangeText(e.date, e.end) : fmtDate(e.date)), timesOf(e).filter(Boolean).join(', '), e.obs].filter(Boolean).join(' · '))}</span></div></a>`).join('')}
   <a class="dash" style="margin:8px 0 0" href="#/item/new?pet=${pet.id}">${ic('plus', 18, 2.8)}Adicionar item à rotina</a>
+  ${ended.length ? `<div class="sec">Encerrados</div>${ended.map((t) => `<a class="item" href="#/item/${t.id}"><div class="tname"><b style="color:#6B5A73">${esc(t.name)}</b><span>${esc(['Encerrado em ' + dm(t.to, true), doseText(t.dose), timesText(t)].filter(Boolean).join(' · '))}</span></div></a>`).join('')}` : ''}
   <div class="sec">Compromissos de ${esc(pet.name)}</div>${list(evs, (e) => `<a class="item" href="#/item/${e.id}"><div class="tname"><b>${esc(e.title)}</b><span>${KIND[e.kind]} · ${e.end && e.end > e.date ? rangeText(e.date, e.end) : fmtDate(e.date)}${e.time ? ' · ' + esc(e.time) : ''}</span></div></a>`, 'Nenhum compromisso.')}
   <a class="dash" style="margin:8px 0 0" href="#/item/new?pet=${pet.id}&type=3">${ic('plus', 18, 2.8)}Adicionar compromisso</a></div>`;
   return shell(body, '');
@@ -1285,6 +1300,7 @@ function route(reset) {
   if (seg[0] === 'item') {
     if (seg[1] !== 'new' && !seg[2]) html = renderDetail(seg[1]);
     else if (seg[2] === 'agenda') { if (!INV || INV.id !== seg[1] || key !== curKey) INV = { id: seg[1], sel: Object.fromEntries(mates().map((m) => [m, true])), tip: false }; html = renderSend(seg[1]); }
+    else if (seg[2] === 'parou') { const it = itemOf(seg[1]); if (!it || it.ev) { location.hash = '#/item/' + seg[1]; return; } if (!STOP || STOP.id !== seg[1] || key !== curKey) STOP = { id: seg[1], d: TODAY() }; html = renderStop(seg[1]); }
     else if (seg[2] === 'ok') html = renderOk(seg[1]);
     else if (seg[2] === 'enviou') html = renderConfirm(seg[1]);
     else if (seg[2] === 'enviado') html = renderSent(seg[1]);
@@ -1369,7 +1385,7 @@ function pkAct(el, a) {
   }
   else if (a === 'pktime') { F.times[PK.i] = d.v; PK = null; route(); }
   else if (a === 'pkday') {
-    if (!PK.range) { if (PK.id === 'nasc') PF.nasc = d.d; else F.date = d.d; PK = null; route(); return; }
+    if (!PK.range) { if (PK.id === 'nasc') PF.nasc = d.d; else if (PK.id === 'stop') STOP.d = d.d; else F.date = d.d; PK = null; route(); return; }
     if (!PK.a || PK.b) { PK.a = d.d; PK.b = ''; } else if (d.d < PK.a) { PK.b = PK.a; PK.a = d.d; } else PK.b = d.d;
     const c = parse(d.d); PK.y = c.getFullYear(); PK.m = c.getMonth(); PK.focus = '[data-d="' + d.d + '"]'; route();
   }
@@ -1501,8 +1517,16 @@ app.addEventListener('click', (ev) => {
   else if (a === 'inv') { INV.sel[el.dataset.m] = el.checked; route(); const n = [...app.querySelectorAll('input[data-m]')].find((i) => i.dataset.m === el.dataset.m); if (n) n.focus(); }
   else if (a === 'invall') { const ms = mates(), all = ms.every((m) => INV.sel[m]); ms.forEach((m) => { INV.sel[m] = !all; }); route(); const n = app.querySelector('[data-a="invall"]'); if (n) n.focus(); }
   else if (a === 'invtip') { INV.tip = !INV.tip; route(); const n = app.querySelector('[data-a="invtip"]'); if (n) n.focus(); }
+  else if (a === 'stopsave') {
+    const id = STOP.id, d = STOP.d;
+    findMembers(id).forEach((m) => { if (m.kind === 'task') m.obj.to = d; });
+    save(); STOP = null; F = null; PK = null;
+    goBack('#/item/' + id);
+    toast('Item encerrado', 'ok');
+  }
   else if (a === 'delitem') {
     const id = F.id;
+    if (!isDated(F) && !confirm('Remover apaga o item e todo o histórico dele. Se o pet só parou de usar, toque em "Parou de usar". Remover mesmo assim?')) return;
     removeMembers(findMembers(id)); save(); F = null;
     if (NAV.length > 2 && NAV[NAV.length - 2] === '#/item/' + id) NAV.splice(NAV.length - 2, 1);
     goBack('#/');
