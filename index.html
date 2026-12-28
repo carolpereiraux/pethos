@@ -418,16 +418,50 @@ function setShared(st) {
   S.pets = clone(st.pets || []); S.events = clone(st.events || []); S.st = clone(st.st || {}); S.evDone = clone(st.evDone || {}); S.shop = clone(st.shop || {}); S.names = clone(st.names || {});
   LAST = clone({ pets: S.pets, events: S.events, st: S.st, evDone: S.evDone, shop: S.shop, names: S.names });
 }
+/*MERGE-START*/
+// Junta só o que ESTE aparelho mudou (base -> mine) com o que está na nuvem (theirs).
+const same = (a, b) => a === b || (!!a && !!b && typeof a === 'object' && typeof b === 'object' && Array.isArray(a) === Array.isArray(b) && Object.keys(a).length === Object.keys(b).length && Object.keys(a).every((k) => k in b && same(a[k], b[k])));
+const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
+const isIdList = (v) => Array.isArray(v) && v.every((x) => isObj(x) && x.id);
+function merge3(base, mine, theirs) {
+  if (same(mine, base)) return theirs;
+  if (same(theirs, base)) return mine;
+  if (isIdList(base) && isIdList(mine) && isIdList(theirs)) {
+    const by = (l) => new Map(l.map((x) => [x.id, x]));
+    const b = by(base), m = by(mine), t = by(theirs), out = [];
+    theirs.forEach((x) => { if (!m.has(x.id)) { if (!b.has(x.id)) out.push(x); } else out.push(b.has(x.id) ? merge3(b.get(x.id), m.get(x.id), x) : m.get(x.id)); });
+    mine.forEach((x) => { if (!t.has(x.id) && !b.has(x.id)) out.push(x); });
+    return out;
+  }
+  if (isObj(base) && isObj(mine) && isObj(theirs)) {
+    const out = {};
+    new Set(Object.keys(theirs).concat(Object.keys(mine))).forEach((k) => { const v = merge3(base[k], mine[k], theirs[k]); if (v !== undefined) out[k] = v; });
+    return out;
+  }
+  return mine;
+}
+const resolveOps = (ops, state) => ops.map((o) => (o.base ? { path: o.path, val: merge3(o.base, o.val, (state || {})[o.path[1]] || []) } : o));
+/*MERGE-END*/
+let LISTQ = Promise.resolve();
 function cloudSave() {
   if (!CL || AUTH.phase !== 'ready' || !AUTH.fid || !LAST) return;
   const ops = [], prev = clone(LAST);
-  ['pets', 'events'].forEach((k) => { const v = clone(S[k]); if (JSON.stringify(v) !== JSON.stringify(LAST[k])) { ops.push({ path: ['state', k], val: v }); LAST[k] = v; } });
+  ['pets', 'events'].forEach((k) => { const v = clone(S[k]); if (JSON.stringify(v) !== JSON.stringify(LAST[k])) { ops.push({ path: ['state', k], val: v, base: LAST[k] }); LAST[k] = v; } });
   ['st', 'evDone', 'shop', 'names'].forEach((k) => Object.keys(S[k]).forEach((key) => { const v = S[k][key]; if (JSON.stringify(LAST[k][key]) !== JSON.stringify(v)) { ops.push({ path: ['state', k, key], val: v }); LAST[k][key] = v && typeof v === 'object' ? clone(v) : v; } }));
-  if (!ops.length) return;
+  // listas (pets, events) e marcações vão separadas: a marcação continua funcionando sem internet
+  const lists = ops.filter((o) => o.base), keys = ops.filter((o) => !o.base);
+  if (keys.length) send(AUTH.fid, keys, prev);
+  if (lists.length) send(AUTH.fid, lists, prev);
+}
+function send(fid, ops, prev) {
+  const isList = !!ops[0].base;
   PEND++;
-  CL.update(AUTH.fid, ops).catch(() => {
-    if (LAST) ops.forEach((o) => { if (o.path.length === 2) LAST[o.path[1]] = prev[o.path[1]]; else if (prev[o.path[1]] && prev[o.path[1]][o.path[2]] !== undefined) LAST[o.path[1]][o.path[2]] = prev[o.path[1]][o.path[2]]; else if (LAST[o.path[1]]) delete LAST[o.path[1]][o.path[2]]; });
-    toast('Não consegui salvar. Confira a conexão e tente de novo.', 'err', { label: 'Tentar de novo', fn: cloudSave });
+  // uma gravação de lista por vez, para a segunda partir do resultado da primeira
+  const run = isList ? LISTQ.then(() => CL.update(fid, ops)) : CL.update(fid, ops);
+  if (isList) LISTQ = run.catch(() => {});
+  run.catch(() => {
+    if (LAST && !isList) ops.forEach((o) => { if (prev[o.path[1]] && prev[o.path[1]][o.path[2]] !== undefined) LAST[o.path[1]][o.path[2]] = prev[o.path[1]][o.path[2]]; else if (LAST[o.path[1]]) delete LAST[o.path[1]][o.path[2]]; });
+    toast('Não consegui salvar. Confira a conexão e tente de novo.', 'err', { label: 'Tentar de novo', fn: () => send(fid, ops, prev) });
   }).then(() => { PEND--; if (!PEND && DEFER) { const d = DEFER; DEFER = null; applyFams(d); } });
 }
 function applyFams(list, err) {
@@ -459,10 +493,15 @@ async function makeFirebase(cfg) {
     watch: (email, cb) => FS.onSnapshot(FS.query(col, FS.where('members', 'array-contains', email)), (sn) => cb(sn.docs.map(shape)), (e) => cb(null, e)),
     create: async (name, email) => (await FS.addDoc(col, { name, owner: email, members: [email], state: { pets: [], events: [], st: {}, evDone: {}, shop: {}, names: {} }, writes: 0, wd: {}, createdAt: FS.serverTimestamp(), updatedAt: FS.serverTimestamp() })).id,
     update: (fid, ops) => {
-      const a = [];
-      ops.forEach((o) => a.push(new FS.FieldPath(...o.path), o.val));
-      a.push(new FS.FieldPath('updatedAt'), FS.serverTimestamp(), new FS.FieldPath('writes'), FS.increment(1), new FS.FieldPath('wd', day()), FS.increment(1));
-      return FS.updateDoc(FS.doc(db, 'families', fid), ...a);
+      const ref = FS.doc(db, 'families', fid);
+      const args = (list) => {
+        const a = [];
+        list.forEach((o) => a.push(new FS.FieldPath(...o.path), o.val));
+        a.push(new FS.FieldPath('updatedAt'), FS.serverTimestamp(), new FS.FieldPath('writes'), FS.increment(1), new FS.FieldPath('wd', day()), FS.increment(1));
+        return a;
+      };
+      if (!ops.some((o) => o.base)) return FS.updateDoc(ref, ...args(ops));
+      return FS.runTransaction(db, async (tx) => { const snap = await tx.get(ref); tx.update(ref, ...args(resolveOps(ops, snap.data().state))); });
     },
     rename: (fid, name) => FS.updateDoc(FS.doc(db, 'families', fid), { name }),
     setMembers: (fid, m) => FS.updateDoc(FS.doc(db, 'families', fid), { members: m }),
@@ -714,7 +753,7 @@ const perStart = (f) => (isDated(f) ? f.date : f.from);
 const perEnd = (f) => (isDated(f) ? f.end : f.to);
 const setPer = (f, a, b) => { if (isDated(f)) { f.date = a; f.end = b; } else { f.from = a; f.to = b; } };
 function ensurePer(f) {
-  if (!f.period) return;
+  if (!f.period || !isDated(f)) return;
   const a = perStart(f) || (isDated(f) ? plus(7) : TODAY()), b = perEnd(f);
   if (!perStart(f) || !b || b < a) setPer(f, a, addDays(a, isDated(f) ? 1 : 6));
 }
@@ -947,6 +986,8 @@ function saveItem() {
       const month = isMonth(f);
       const t = { id, name: title, kind: ['med', 'racao', 'passeio', '', '', 'outros'][f.type], p: perOf(ts[0]), time: ts[0], times: ts.slice(), dose: f.type === 0 ? fDose() : null, obs, days: month ? [true, true, true, true, true, true, true] : f.days.slice() };
       if (month) { t.freq = 'month'; t.dom = +f.dom; }
+      if (f.from) t.from = f.from;
+      if (f.to) t.to = f.to;
       if (prev && prev.inv) t.inv = prev.inv;
       const cc = prev ? prev.c : TODAY();
       if (cc) t.c = cc;
@@ -1633,7 +1674,7 @@ app.addEventListener('pointerup', (ev) => { if (ev.pointerType === 'mouse') swEn
 if (!CLOUD_MODE && migrate()) save();
 if (CLOUD_MODE) { route(true); startCloud(); } else route(true);
 setTimeout(checkInvw, 1200);
-window.addEventListener('offline', () => toast('Sem conexão. As alterações serão enviadas quando voltar.'));
+window.addEventListener('offline', () => toast('Sem conexão. Marcações são enviadas depois; para editar itens, conecte-se.'));
 window.addEventListener('online', () => toast('Conexão de volta.'));
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
