@@ -447,11 +447,55 @@ const resolveOps = (ops, state) => {
   if (!lists.length && !ops.some((o) => o.init)) return rest;
   const cur = rotOf(state), rot = { pets: cur.pets || [], events: cur.events || [] };
   lists.forEach((o) => { const k = o.path[o.path.length - 1]; rot[k] = merge3(o.base, o.val, rot[k]); });
-  if (!(state || {}).rot) return rest.concat({ path: ['state', 'rot'], val: rot });
+  // foto do lugar antigo no momento da cópia: o que mudar depois disso veio de um app desatualizado
+  const seen = () => clone(flat((state || {}).pets, (state || {}).events));
+  if (!(state || {}).rot) return rest.concat({ path: ['state', 'rot'], val: { ...rot, seen: seen() } });
+  if (!state.rot.seen) rest.push({ path: ['state', 'rot', 'seen'], val: seen() });
   return rest.concat(lists.map((o) => ({ path: o.path, val: rot[o.path[o.path.length - 1]] })));
 };
 /*MERGE-END*/
 let LISTQ = Promise.resolve(), INIT = null;
+
+/* ---------- mudanças vindas de um app desatualizado (gravadas em state.pets/events) ---------- */
+let OLD = {}, SEEN = null;
+const flat = (pets, events) => {
+  const out = {};
+  (pets || []).forEach((p) => (p.tasks || []).forEach((t) => { out[t.id] = { pet: p.id, nome: p.name, ev: false, o: t }; }));
+  (events || []).forEach((e) => { const p = (pets || []).find((x) => x.id === e.pet); out[e.id] = { pet: e.pet, nome: p ? p.name : '', ev: true, o: e }; });
+  return out;
+};
+const sameItem = (a, b) => (!a || !b ? !a && !b : a.pet === b.pet && same(a.o, b.o));
+function oldChanges() {
+  if (!SEEN) return [];
+  const old = flat(OLD.pets, OLD.events), cur = flat(S.pets, S.events);
+  return Array.from(new Set(Object.keys(SEEN).concat(Object.keys(old)))).filter((id) => !sameItem(old[id], SEEN[id]) && !sameItem(old[id], cur[id]) && (old[id] || cur[id])).map((id) => ({ id, old: old[id], cur: cur[id] }));
+}
+function resolveChange(id, accept) {
+  const c = oldChanges().find((x) => x.id === id);
+  if (!c) return;
+  if (accept) {
+    S.pets.forEach((p) => { p.tasks = p.tasks.filter((t) => t.id !== id); });
+    S.events = S.events.filter((e) => e.id !== id);
+    if (c.old && c.old.ev) S.events.push(clone(c.old.o));
+    else if (c.old) {
+      let pet = petById(c.old.pet);
+      if (!pet) { pet = { ...clone((OLD.pets || []).find((p) => p.id === c.old.pet)), tasks: [] }; S.pets.push(pet); }
+      pet.tasks.push(clone(c.old.o));
+    }
+    save();
+  }
+  SEEN[id] = c.old ? clone(c.old) : null;
+  send(AUTH.fid, [{ path: ['state', 'rot', 'seen', id], val: SEEN[id] }], { rot: {} });
+}
+const itemLine = (x) => [x.o.name || x.o.title, doseText(x.o.dose), x.ev ? fmtDate(x.o.date) : timesOf(x.o).filter(Boolean).join(', '), x.o.to ? 'até ' + dm(x.o.to, true) : ''].filter(Boolean).join(' · ');
+const oldBanner = () => (oldChanges().length ? `<a href="#/avisos" class="row card" style="margin:12px 20px 0;padding:14px;gap:10px;border:2px solid #A6381F"><div style="flex:1;font-size:14px;font-weight:800;color:#A6381F">Um aparelho desatualizado mudou a rotina. Nada foi alterado aqui. Toque para revisar.</div></a>` : '');
+function renderAvisos() {
+  const list = oldChanges().map((c) => {
+    const x = c.old || c.cur, what = !c.old ? 'Tirou' : !c.cur ? 'Adicionou' : 'Mudou';
+    return `<div class="card" style="margin-top:12px;padding:14px"><div style="font-size:15px;font-weight:800">${what} · ${esc(x.nome)}</div>${c.cur ? `<div style="font-size:14px;font-weight:600;margin-top:4px">Hoje está: ${esc(itemLine(c.cur))}</div>` : ''}${c.old ? `<div style="font-size:14px;font-weight:600;margin-top:4px">No aparelho antigo: ${esc(itemLine(c.old))}</div>` : ''}<button class="btn" style="margin-top:10px" data-a="oldno" data-v="${esc(c.id)}">Manter como está</button><button class="btn ghost" data-a="oldyes" data-v="${esc(c.id)}">Aplicar a mudança</button></div>`;
+  }).join('');
+  return shell(topbar('Revisar mudanças', '#/') + `<div style="padding:4px 20px 24px">${list || '<div class="sub">Nada para revisar.</div>'}</div>`, '');
+}
 function cloudSave() {
   if (!CL || AUTH.phase !== 'ready' || !AUTH.fid || !LAST) return;
   const ops = [], prev = clone(LAST);
@@ -482,7 +526,8 @@ function applyFams(list, err) {
   if (!list.length) { AUTH.fid = null; setShared({}); LAST = null; AUTH.phase = 'noFamily'; route(true); return; }
   const f = list.find((x) => x.id === AUTH.fid) || list[0];
   AUTH.fid = f.id; setShared({ ...(f.state || {}), ...rotOf(f.state) }); AUTH.phase = 'ready';
-  if (!(f.state || {}).rot && INIT !== f.id) { INIT = f.id; send(f.id, [{ init: true }], {}); }
+  { const st = f.state || {}; OLD = { pets: st.pets || [], events: st.events || [] }; SEEN = st.rot && st.rot.seen ? clone(st.rot.seen) : null; }
+  if (!((f.state || {}).rot || {}).seen && INIT !== f.id) { INIT = f.id; send(f.id, [{ init: true }], {}); }
   { const nm = firstName(AUTH.user && AUTH.user.name), me = myMail(); if (nm && me && S.names[me] !== nm) { S.names[me] = nm; save(); } }
   if (migrate()) save();
   try { localStorage.setItem(UIKEY, JSON.stringify({ open: S.open, wclosed: S.wclosed, seen: S.seen, fid: AUTH.fid })); } catch (e) {}
@@ -661,7 +706,7 @@ function renderHoje() {
     <button class="btn" style="margin-top:20px;height:52px" data-a="closemiss">Entendi</button></div></div>` : '';
   const body = `<div class="pad"><div class="sub">${DSEM[now.getDay()][0].toUpperCase() + DSEM[now.getDay()].slice(1)}, ${now.getDate()} de ${MESES[now.getMonth()]}</div><h1>Hoje</h1>
   <div style="margin-top:4px;font-size:15px;font-weight:700;color:#4A3454">${pending === 0 ? 'Tudo certo por hoje' : pending === 1 ? 'Falta 1 tarefa' : 'Faltam ' + pending + ' tarefas'}</div></div>${rl}
-  <div class="scr">${cards}</div><a class="dash" href="#/pet/new">${ic('plus', 18, 2.8)}Adicionar pet</a>
+  ${oldBanner()}<div class="scr">${cards}</div><a class="dash" href="#/pet/new">${ic('plus', 18, 2.8)}Adicionar pet</a>
   <div class="leg"><span><i></i>Pendente</span><span><i class="d"></i>Feito</span><span><i class="x"></i>Pulou</span><span style="font-weight:600">· toque para alternar</span></div>`;
   return shell(body, 'hoje', cel + missHtml);
 }
@@ -1212,7 +1257,7 @@ function renderPets() {
     <div style="margin-top:2px;font-size:14px;font-weight:700;color:#4A3454">${meds ? meds + (meds === 1 ? ' medicação' : ' medicações') : 'Nenhuma medicação'} · ${per} ${per === 1 ? 'tarefa' : 'tarefas'} por dia</div>
     ${next ? `<div style="margin-top:2px;font-size:14px;font-weight:600;color:#6B5A73">${esc(next.title)} ${nd === 0 ? 'hoje' : nd === 1 ? 'amanhã' : 'em ' + nd + ' dias'}</div>` : ''}</div></a>`;
   }).join('');
-  return shell(`<div class="pad"><div class="sub">${S.pets.length} ${S.pets.length === 1 ? 'pet cadastrado' : 'pets cadastrados'}</div><h1>Pets</h1></div><div class="scr">${cards}</div><a class="dash" href="#/pet/new">${ic('plus', 18, 2.8)}Adicionar pet</a>${CLOUD_MODE ? '<a class="dash" style="border-style:solid;border-color:#EFE6F3;background:#EFE6F3" href="#/familia">Família e conta</a>' : ''}`, 'pets');
+  return shell(`<div class="pad"><div class="sub">${S.pets.length} ${S.pets.length === 1 ? 'pet cadastrado' : 'pets cadastrados'}</div><h1>Pets</h1></div>${oldBanner()}<div class="scr">${cards}</div><a class="dash" href="#/pet/new">${ic('plus', 18, 2.8)}Adicionar pet</a>${CLOUD_MODE ? '<a class="dash" style="border-style:solid;border-color:#EFE6F3;background:#EFE6F3" href="#/familia">Família e conta</a>' : ''}`, 'pets');
 }
 
 /* ---------- tela do pet (leitura) ---------- */
@@ -1376,7 +1421,8 @@ function route(reset) {
   const key = h;
   if (key !== curKey || reset) PK = null;
   let html;
-  if (seg[0] === 'item') {
+  if (seg[0] === 'avisos') html = renderAvisos();
+  else if (seg[0] === 'item') {
     if (seg[1] !== 'new' && !seg[2]) html = renderDetail(seg[1]);
     else if (seg[2] === 'agenda') { if (!INV || INV.id !== seg[1] || key !== curKey) INV = { id: seg[1], sel: Object.fromEntries(mates().map((m) => [m, true])), tip: false }; html = renderSend(seg[1]); }
     else if (seg[2] === 'parou') { const it = itemOf(seg[1]); if (!it || it.ev) { location.hash = '#/item/' + seg[1]; return; } if (!STOP || STOP.id !== seg[1] || key !== curKey) STOP = { id: seg[1], d: TODAY() }; html = renderStop(seg[1]); }
@@ -1598,6 +1644,7 @@ app.addEventListener('click', (ev) => {
   else if (a === 'inv') { INV.sel[el.dataset.m] = el.checked; route(); const n = [...app.querySelectorAll('input[data-m]')].find((i) => i.dataset.m === el.dataset.m); if (n) n.focus(); }
   else if (a === 'invall') { const ms = mates(), all = ms.every((m) => INV.sel[m]); ms.forEach((m) => { INV.sel[m] = !all; }); route(); const n = app.querySelector('[data-a="invall"]'); if (n) n.focus(); }
   else if (a === 'invtip') { INV.tip = !INV.tip; route(); const n = app.querySelector('[data-a="invtip"]'); if (n) n.focus(); }
+  else if (a === 'oldyes' || a === 'oldno') { resolveChange(el.dataset.v, a === 'oldyes'); route(); }
   else if (a === 'stopsave') {
     const id = STOP.id, d = STOP.d;
     findMembers(id).forEach((m) => { if (m.kind === 'task') m.obj.to = d; });
