@@ -440,13 +440,22 @@ function merge3(base, mine, theirs) {
   }
   return mine;
 }
-const resolveOps = (ops, state) => ops.map((o) => (o.base ? { path: o.path, val: merge3(o.base, o.val, (state || {})[o.path[1]] || []) } : o));
+// A rotina mora em state.rot. Versões antigas do app só gravam em state.pets/events, que não são mais lidos.
+const rotOf = (state) => { const s = state || {}; return s.rot || { pets: s.pets || [], events: s.events || [] }; };
+const resolveOps = (ops, state) => {
+  const rest = ops.filter((o) => !o.base && !o.init), lists = ops.filter((o) => o.base);
+  if (!lists.length && !ops.some((o) => o.init)) return rest;
+  const cur = rotOf(state), rot = { pets: cur.pets || [], events: cur.events || [] };
+  lists.forEach((o) => { const k = o.path[o.path.length - 1]; rot[k] = merge3(o.base, o.val, rot[k]); });
+  if (!(state || {}).rot) return rest.concat({ path: ['state', 'rot'], val: rot });
+  return rest.concat(lists.map((o) => ({ path: o.path, val: rot[o.path[o.path.length - 1]] })));
+};
 /*MERGE-END*/
-let LISTQ = Promise.resolve();
+let LISTQ = Promise.resolve(), INIT = null;
 function cloudSave() {
   if (!CL || AUTH.phase !== 'ready' || !AUTH.fid || !LAST) return;
   const ops = [], prev = clone(LAST);
-  ['pets', 'events'].forEach((k) => { const v = clone(S[k]); if (JSON.stringify(v) !== JSON.stringify(LAST[k])) { ops.push({ path: ['state', k], val: v, base: LAST[k] }); LAST[k] = v; } });
+  ['pets', 'events'].forEach((k) => { const v = clone(S[k]); if (JSON.stringify(v) !== JSON.stringify(LAST[k])) { ops.push({ path: ['state', 'rot', k], val: v, base: LAST[k] }); LAST[k] = v; } });
   ['st', 'evDone', 'shop', 'names'].forEach((k) => Object.keys(S[k]).forEach((key) => { const v = S[k][key]; if (JSON.stringify(LAST[k][key]) !== JSON.stringify(v)) { ops.push({ path: ['state', k, key], val: v }); LAST[k][key] = v && typeof v === 'object' ? clone(v) : v; } }));
   // listas (pets, events) e marcações vão separadas: a marcação continua funcionando sem internet
   const lists = ops.filter((o) => o.base), keys = ops.filter((o) => !o.base);
@@ -454,12 +463,13 @@ function cloudSave() {
   if (lists.length) send(AUTH.fid, lists, prev);
 }
 function send(fid, ops, prev) {
-  const isList = !!ops[0].base;
+  const isList = !!(ops[0].base || ops[0].init);
   PEND++;
   // uma gravação de lista por vez, para a segunda partir do resultado da primeira
   const run = isList ? LISTQ.then(() => CL.update(fid, ops)) : CL.update(fid, ops);
   if (isList) LISTQ = run.catch(() => {});
   run.catch(() => {
+    if (ops[0].init) { INIT = null; return; }
     if (LAST && !isList) ops.forEach((o) => { if (prev[o.path[1]] && prev[o.path[1]][o.path[2]] !== undefined) LAST[o.path[1]][o.path[2]] = prev[o.path[1]][o.path[2]]; else if (LAST[o.path[1]]) delete LAST[o.path[1]][o.path[2]]; });
     toast('Não consegui salvar. Confira a conexão e tente de novo.', 'err', { label: 'Tentar de novo', fn: () => send(fid, ops, prev) });
   }).then(() => { PEND--; if (!PEND && DEFER) { const d = DEFER; DEFER = null; applyFams(d); } });
@@ -471,7 +481,8 @@ function applyFams(list, err) {
   AUTH.err = ''; AUTH.fams = list;
   if (!list.length) { AUTH.fid = null; setShared({}); LAST = null; AUTH.phase = 'noFamily'; route(true); return; }
   const f = list.find((x) => x.id === AUTH.fid) || list[0];
-  AUTH.fid = f.id; setShared(f.state || {}); AUTH.phase = 'ready';
+  AUTH.fid = f.id; setShared({ ...(f.state || {}), ...rotOf(f.state) }); AUTH.phase = 'ready';
+  if (!(f.state || {}).rot && INIT !== f.id) { INIT = f.id; send(f.id, [{ init: true }], {}); }
   { const nm = firstName(AUTH.user && AUTH.user.name), me = myMail(); if (nm && me && S.names[me] !== nm) { S.names[me] = nm; save(); } }
   if (migrate()) save();
   try { localStorage.setItem(UIKEY, JSON.stringify({ open: S.open, wclosed: S.wclosed, seen: S.seen, fid: AUTH.fid })); } catch (e) {}
@@ -500,8 +511,8 @@ async function makeFirebase(cfg) {
         a.push(new FS.FieldPath('updatedAt'), FS.serverTimestamp(), new FS.FieldPath('writes'), FS.increment(1), new FS.FieldPath('wd', day()), FS.increment(1));
         return a;
       };
-      if (!ops.some((o) => o.base)) return FS.updateDoc(ref, ...args(ops));
-      return FS.runTransaction(db, async (tx) => { const snap = await tx.get(ref); tx.update(ref, ...args(resolveOps(ops, snap.data().state))); });
+      if (!ops.some((o) => o.base || o.init)) return FS.updateDoc(ref, ...args(ops));
+      return FS.runTransaction(db, async (tx) => { const snap = await tx.get(ref); const out = resolveOps(ops, snap.data().state); if (out.length) tx.update(ref, ...args(out)); });
     },
     rename: (fid, name) => FS.updateDoc(FS.doc(db, 'families', fid), { name }),
     setMembers: (fid, m) => FS.updateDoc(FS.doc(db, 'families', fid), { members: m }),
@@ -1287,10 +1298,10 @@ function renderAdmin() {
     const users = new Set(); L.forEach((f) => f.members.forEach((m) => users.add(m)));
     const meter = (label, v, max, unit) => { const pc = Math.min(100, Math.round(v / max * 100)); return `<div style="margin-top:16px"><div class="row" style="justify-content:space-between;font-size:14px;font-weight:800"><span>${label}</span><span>${v.toLocaleString('pt-BR')} / ${max.toLocaleString('pt-BR')}${unit || ''}</span></div><div class="bar" role="img" aria-label="${label}: ${pc}%"><i class="${pc >= 70 ? 'w' : ''}" style="width:${pc}%"></i></div></div>`; };
     const stat = (n, l) => `<div class="card" style="flex:1;text-align:center;padding:12px 6px"><div style="font-size:24px;font-weight:800;color:#5B2A6E">${n}</div><div style="font-size:14px;font-weight:700;color:#6B5A73">${l}</div></div>`;
-    body = `<div class="row" style="gap:8px;margin-top:16px">${stat(L.length, 'famílias')}${stat(users.size, 'pessoas')}${stat(L.reduce((a, f) => a + ((f.state && f.state.pets) || []).length, 0), 'pets')}</div>
+    body = `<div class="row" style="gap:8px;margin-top:16px">${stat(L.length, 'famílias')}${stat(users.size, 'pessoas')}${stat(L.reduce((a, f) => a + (rotOf(f.state).pets || []).length, 0), 'pets')}</div>
     <div class="sec" style="margin-top:20px">Cota grátis de hoje</div>${meter('Gravações', wr, 20000)}${meter('Leituras (estimado)', rd, 50000)}${meter('Maior família', big, 1024, ' KB')}
     ${wr / 20000 >= 0.7 || rd / 50000 >= 0.7 ? '<div class="badge hot" style="margin-top:14px;display:inline-block">Perto do limite diário</div>' : ''}
-    <div class="sec">Famílias</div>${L.map((f, i) => `<div class="card" style="margin-top:8px"><div style="font-weight:800">${esc(f.name)}</div><div style="font-size:14px;font-weight:600;color:#6B5A73">${esc(f.owner)} · ${f.members.length} pessoas · ${((f.state && f.state.pets) || []).length} pets · ${(f.wd && f.wd[day]) || 0} gravações hoje · ${sz[i]} KB</div></div>`).join('')}
+    <div class="sec">Famílias</div>${L.map((f, i) => `<div class="card" style="margin-top:8px"><div style="font-weight:800">${esc(f.name)}</div><div style="font-size:14px;font-weight:600;color:#6B5A73">${esc(f.owner)} · ${f.members.length} pessoas · ${(rotOf(f.state).pets || []).length} pets · ${(f.wd && f.wd[day]) || 0} gravações hoje · ${sz[i]} KB</div></div>`).join('')}
     <div class="sub" style="margin-top:16px;font-size:13px">As cotas zeram por volta das 05:00 (horário de Brasília). Abrir esta tela lê 1 vez cada família.</div>`;
   }
   return shell(`${topbar('Administrador', '#/familia')}<div style="padding:0 20px 8px">${body}<button class="btn" style="margin-top:20px;height:52px" data-a="admref">Atualizar</button></div>`, 'pets');
@@ -1676,7 +1687,18 @@ if (CLOUD_MODE) { route(true); startCloud(); } else route(true);
 setTimeout(checkInvw, 1200);
 window.addEventListener('offline', () => toast('Sem conexão. Marcações são enviadas depois; para editar itens, conecte-se.'));
 window.addEventListener('online', () => toast('Conexão de volta.'));
-if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  // versão nova: confere ao abrir e ao voltar para a tela, e recarrega sozinho (nunca no meio de um formulário)
+  const sw = navigator.serviceWorker, had = !!sw.controller;
+  let stale = false, done = false;
+  const apply = () => { if (!stale || done || PEND || /^#\/(item|pet)\/(new|[^/]+\/(edit|parou))/.test(location.hash)) return; done = true; location.reload(); };
+  sw.addEventListener('controllerchange', () => { if (had) { stale = true; apply(); } });
+  window.addEventListener('hashchange', apply);
+  sw.register('sw.js', { updateViaCache: 'none' }).then((reg) => {
+    const check = () => { if (document.visibilityState === 'visible') { reg.update().catch(() => {}); apply(); } };
+    document.addEventListener('visibilitychange', check); check();
+  }).catch(() => {});
+}
 })();
 </script>
 </body>
